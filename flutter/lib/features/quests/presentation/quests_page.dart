@@ -179,18 +179,16 @@ class _QuestsPageState extends ConsumerState<QuestsPage> {
 
                     const SizedBox(height: Gap.lg),
 
-                    // Search bar
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(Radii.input),
-                        border: Border.all(color: AppColors.borderStrong),
-                      ),
-                      // TextField requires a Material ancestor; the page renders
-                      // standalone (tests, embeds) outside the app Scaffold.
-                      child: Material(
-                        type: MaterialType.transparency,
+                    // Search bar — Material wrapper required by TextField
+                    Material(
+                      type: MaterialType.transparency,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(Radii.input),
+                          border: Border.all(color: AppColors.borderStrong),
+                        ),
                         child: TextField(
                           controller: _searchController,
                           style: AppType.body.copyWith(
