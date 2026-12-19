@@ -6,73 +6,142 @@
   <title>LifeQuest — Level Up Your Real Life</title>
   <meta name="description" content="Turn real-life goals and habits into an RPG-style adventure. Earn XP, level up, and grow your character as you complete daily quests.">
   <meta property="og:title" content="LifeQuest — Level Up Your Real Life">
-  <meta property="og:description" content="Turn real-life goals and habits into an RPG-style adventure. Earn XP, level up, and grow your character as you complete daily quests.">
+  <meta property="og:description" content="Turn real-life goals and habits into an RPG-style adventure.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%2305070A'/><text x='50' y='70' font-family='monospace' font-size='46' font-weight='700' text-anchor='middle' fill='%23C7F022'>LQ</text></svg>">
+  <!-- Three.js + GSAP loaded before body so ThreeScene can reference canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 </head>
 <body>
+
+  <!-- Three.js canvas — fixed behind everything -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Nav -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <span class="nav-logo">LIFEQUEST</span>
+      <a class="nav-cta" href="#waitlist">Get early access</a>
+    </div>
+  </nav>
 
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <p class="eyebrow">LIFEQUEST</p>
-      <h1>Level up your real life.</h1>
-      <p class="sub">Turn goals, habits, and routines into an RPG adventure. Earn XP, level up, and watch your character grow as you clear daily quests.</p>
+      <p class="eyebrow hero-eyebrow">LIFEQUEST · EARLY ACCESS</p>
+      <h1 class="hero-title">
+        <span class="word">Level</span> <span class="word">up</span><br>
+        <span class="word">your</span> <span class="word">real</span> <span class="word">life.</span>
+      </h1>
+      <p class="hero-sub">Turn goals, habits, and routines into an RPG adventure. Earn&nbsp;XP, level up, and watch your character grow as you clear daily quests.</p>
 
       <!-- Phone mockup -->
-      <div class="phone-mockup">
-        <div class="phone-bezel">
-          <div class="phone-screen">
-            <div class="mock-greeting">
-              <span class="mono-sm">TUE 26 AUG · DAY 14</span>
-              <div class="mock-title">Good morning, Matt</div>
-              <div class="mock-sub">Next up: deep work block.</div>
-            </div>
-            <div class="mock-card mock-hero-card">
-              <div class="mock-level-row">
-                <span class="mock-level-num">12</span>
-                <span class="mono-sm">LEVEL</span>
-                <span class="mock-xp-right accent">2,450 / 3,000 XP</span>
+      <div class="phone-wrap">
+        <div class="phone-mockup">
+          <div class="phone-bezel">
+            <div class="phone-screen">
+
+              <!-- Status bar -->
+              <div class="status-bar">
+                <span class="status-time">9:41</span>
+                <div class="dynamic-island"></div>
+                <div class="status-right">
+                  <span class="mono-xs">5G</span>
+                  <span class="accent mono-xs">86%</span>
+                </div>
               </div>
-              <div class="mock-ticks">
-                <span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+
+              <!-- Greeting -->
+              <div class="mock-greeting">
+                <span class="mono-xs">TUE 26 AUG · DAY 14</span>
+                <div class="mock-title">Good morning, Matt</div>
+                <div class="mock-sub">Next up: deep work block.</div>
               </div>
-              <div class="mock-stats">
-                <div><strong>14</strong> <span class="mono-xs">STREAK</span></div>
-                <div class="accent"><strong>72%</strong> <span class="mono-xs">TODAY</span></div>
-                <div><strong>86%</strong> <span class="mono-xs">THIS WEEK</span></div>
+
+              <!-- Hero level card -->
+              <div class="mock-hero-card">
+                <div class="hero-card-top">
+                  <div class="hero-level-left">
+                    <span class="hero-level-num">12</span>
+                    <span class="mono-xs">LEVEL</span>
+                  </div>
+                  <div class="hero-xp-right">
+                    <div class="accent" style="font:600 11px/1 Sora;letter-spacing:-.01em">2,450 XP</div>
+                    <div class="mono-xs" style="margin-top:5px">290 to next</div>
+                  </div>
+                </div>
+                <div class="mock-ticks">
+                  <span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+                </div>
+                <div class="hero-stats">
+                  <div><span class="mono-xs">STREAK</span><div class="stat-val">14</div></div>
+                  <div><span class="mono-xs">TODAY</span><div class="stat-val accent">72%</div></div>
+                  <div><span class="mono-xs">THIS WEEK</span><div class="stat-val">86%</div></div>
+                </div>
               </div>
-            </div>
-            <div class="mock-section">
-              <span>Today's trail</span>
-              <span class="mono-xs">4 of 6 cleared</span>
-            </div>
-            <div class="mock-quest cleared">
-              <span class="mock-check">✓</span>
-              <span class="mock-qname struck">Morning Workout</span>
-              <span class="mono-xs">+150</span>
-            </div>
-            <div class="mock-quest cleared">
-              <span class="mock-check">✓</span>
-              <span class="mock-qname struck">Drink 2L Water</span>
-              <span class="mono-xs">+80</span>
-            </div>
-            <div class="mock-quest live">
-              <span class="mock-node-live">03</span>
-              <span class="mock-qname">Deep Work Block</span>
-              <span class="accent mono-xs">+280</span>
-            </div>
-          </div>
-        </div>
-      </div>
+
+              <!-- Trail header -->
+              <div class="mock-section-header">
+                <span class="mock-section-label">Today's trail</span>
+                <span class="mono-xs">4 of 6 cleared</span>
+              </div>
+
+              <!-- Trail items -->
+              <div class="trail-list">
+                <!-- Cleared quest -->
+                <div class="trail-item">
+                  <div class="trail-node done"><span>✓</span></div>
+                  <div class="trail-card done">
+                    <span class="trail-name struck">Morning Workout</span>
+                    <span class="mono-xs">+150</span>
+                  </div>
+                </div>
+                <!-- Cleared quest -->
+                <div class="trail-item">
+                  <div class="trail-node done"><span>✓</span></div>
+                  <div class="trail-card done">
+                    <span class="trail-name struck">Drink 2L Water</span>
+                    <span class="mono-xs">+80</span>
+                  </div>
+                </div>
+                <!-- Live quest -->
+                <div class="trail-item">
+                  <div class="trail-node live"><span class="mono-xs">03</span></div>
+                  <div class="trail-card live">
+                    <span class="trail-name">Deep Work Block</span>
+                    <span class="accent mono-xs">+280</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Side quest card -->
+              <div class="side-quest-card">
+                <div class="side-quest-blob"></div>
+                <div class="side-quest-header">
+                  <span class="accent mono-xs">SIDE QUEST · RARE</span>
+                  <span class="mono-xs">expires 23:59</span>
+                </div>
+                <div class="side-quest-title">Do the one thing you've been avoiding.</div>
+                <div class="side-quest-footer">
+                  <span class="accent" style="font:700 16px/1 Sora">+300 XP</span>
+                  <span class="side-quest-cta">Accept</span>
+                </div>
+              </div>
+
+            </div><!-- /phone-screen -->
+          </div><!-- /phone-bezel -->
+        </div><!-- /phone-mockup -->
+      </div><!-- /phone-wrap -->
 
       <!-- Waitlist form -->
       <form class="waitlist-form" id="waitlist-form">
-        <input type="email" placeholder="your@email.com" required aria-label="Email address">
+        <input type="email" id="hero-email" placeholder="your@email.com" required aria-label="Email address">
         <button type="submit">Join waitlist</button>
       </form>
       <p class="form-note">No spam. Just launch updates.</p>
@@ -82,26 +151,37 @@
   <!-- Features -->
   <section class="features">
     <div class="container">
+      <p class="eyebrow section-eyebrow">WHAT YOU GET</p>
       <div class="feature-grid">
-        <div class="feature-card reveal">
-          <span class="feature-icon">✦</span>
-          <h3>Quests</h3>
-          <p>Real-life tasks become quests with XP rewards. Complete them to clear your daily trail.</p>
+        <div class="feature-card">
+          <span class="feature-icon accent">✦</span>
+          <h3>Daily Quests</h3>
+          <p>Real-life tasks become quests with XP rewards. Clear them to progress your trail and build momentum.</p>
         </div>
-        <div class="feature-card reveal">
+        <div class="feature-card">
           <span class="feature-icon accent">⬆</span>
           <h3>XP & Levels</h3>
-          <p>Earn experience points and level up. Watch your progress bar fill as you conquer goals.</p>
+          <p>A clean formula: 250&nbsp;XP per level. Difficulty multipliers make hard quests matter more.</p>
         </div>
-        <div class="feature-card reveal">
-          <span class="feature-icon">🔥</span>
+        <div class="feature-card">
+          <span class="feature-icon">⟳</span>
           <h3>Streaks</h3>
-          <p>Build consistency. Your streak grows every day you clear the full trail.</p>
+          <p>Build daily consistency. Streak freezes protect your chain when life gets in the way.</p>
         </div>
-        <div class="feature-card reveal">
-          <span class="feature-icon accent">🌳</span>
+        <div class="feature-card">
+          <span class="feature-icon">⬡</span>
           <h3>Skill Tree</h3>
-          <p>Unlock branches as you level up — Health, Knowledge, Career, and more.</p>
+          <p>Seven branches — Health, Intellect, Focus, and more. Nodes unlock as your attributes grow.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon accent">◎</span>
+          <h3>Focus Timer</h3>
+          <p>Start a focused session for any quest. A live timer and XP bar keep you locked in.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">▦</span>
+          <h3>Progress Charts</h3>
+          <p>Weekly XP bars and a 42-day heatmap. See exactly when you're most productive.</p>
         </div>
       </div>
     </div>
@@ -110,31 +190,74 @@
   <!-- How it works -->
   <section class="how-it-works">
     <div class="container">
-      <p class="eyebrow">HOW IT WORKS</p>
+      <p class="eyebrow section-eyebrow">HOW IT WORKS</p>
       <h2>Your day is a trail, not a list</h2>
       <div class="steps">
-        <div class="step reveal">
-          <span class="step-num">01</span>
-          <div>
+        <div class="step">
+          <div class="step-num-wrap">
+            <span class="step-num">01</span>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
             <h4>Create quests</h4>
-            <p>Add habits and goals. Each quest has a difficulty, a time estimate, and an XP reward.</p>
+            <p>Add habits and goals. Each quest has a difficulty, a time estimate, and an XP reward — or let AI generate them from your goals.</p>
           </div>
         </div>
-        <div class="step reveal">
-          <span class="step-num">02</span>
-          <div>
+        <div class="step">
+          <div class="step-num-wrap">
+            <span class="step-num">02</span>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-body">
             <h4>Focus & complete</h4>
-            <p>Start a focus session with a live timer, or mark done instantly. Earn XP for every quest.</p>
+            <p>Start a focus session with a live timer, or mark done instantly. Every completion earns XP and grows your attributes.</p>
           </div>
         </div>
-        <div class="step reveal">
-          <span class="step-num">03</span>
-          <div>
+        <div class="step">
+          <div class="step-num-wrap">
+            <span class="step-num">03</span>
+            <div class="step-line-hidden"></div>
+          </div>
+          <div class="step-body">
             <h4>Level up</h4>
-            <p>Your XP adds up across quests. Cross a threshold and your character grows stronger.</p>
+            <p>XP accumulates across quests. Cross the threshold and your character grows — skill branches unlock, attributes strengthen.</p>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-block">
+          <div class="stat-number accent" data-target="250">0</div>
+          <div class="stat-label">AVG XP PER QUEST</div>
+        </div>
+        <div class="stat-block stat-block--mid">
+          <div class="stat-number" data-target="42">0</div>
+          <div class="stat-label">DAY HISTORY GRID</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-number accent" data-target="7">0</div>
+          <div class="stat-label">SKILL CATEGORIES</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="waitlist">
+    <div class="container">
+      <p class="eyebrow section-eyebrow">EARLY ACCESS</p>
+      <h2 class="cta-heading">Start your adventure.</h2>
+      <p class="cta-sub">Join the waitlist. We'll let you know when it's ready.</p>
+      <form class="waitlist-form cta-form" id="cta-form">
+        <input type="email" id="cta-email" placeholder="your@email.com" required aria-label="Email address">
+        <button type="submit">Join waitlist</button>
+      </form>
+      <p class="form-note">No spam. Just launch updates.</p>
     </div>
   </section>
 
