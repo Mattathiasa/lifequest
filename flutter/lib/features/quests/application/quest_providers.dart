@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../progression/application/progression_controller.dart';
 import '../../sync/application/sync_controller.dart';
 import '../../sync/domain/sync_models.dart';
 import '../data/prefs_quest_repository.dart';
 import '../data/synced_quest_repository.dart';
+import '../domain/boss_quest.dart';
 import '../domain/quest.dart';
 import '../domain/quest_repository.dart';
 
@@ -36,18 +38,43 @@ class QuestListNotifier extends Notifier<List<Quest>> {
   Future<void> load() async {
     _isLoading = true;
     _error = null;
-    // Trigger rebuild to show loading state
     state = List.from(state);
 
     try {
       final repo = ref.read(questRepositoryProvider);
-      state = await repo.getAll();
+      var quests = await repo.getAll();
+      state = quests;
+
+      // Inject weekly boss quest when the week rolls over.
+      await _ensureBossQuest(quests);
     } catch (e) {
       _error = 'Failed to load quests. Pull to refresh.';
     } finally {
       _isLoading = false;
-      // Trigger rebuild to hide loading state
       state = List.from(state);
+    }
+  }
+
+  Future<void> _ensureBossQuest(List<Quest> quests) async {
+    try {
+      final isNew = await BossQuestService.isNewWeek();
+      if (!isNew) return;
+
+      final repo = ref.read(questRepositoryProvider);
+
+      // Remove last week's undone boss quest (completed ones stay as history).
+      for (final b in quests.where((q) => q.isBoss && !q.done)) {
+        await repo.delete(b.id);
+      }
+
+      final history = ref.read(historyProvider);
+      final boss = await BossQuestService.generateAndMark(history);
+      await repo.add(boss);
+
+      final updated = await repo.getAll();
+      state = updated;
+    } catch (_) {
+      // Boss quest is non-critical — silently skip on error.
     }
   }
 

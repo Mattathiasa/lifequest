@@ -14,6 +14,7 @@ class Quest {
     required this.schedule,
     this.done = false,
     this.completedAt,
+    this.isBoss = false,
   });
 
   final int id;
@@ -30,8 +31,13 @@ class Quest {
   /// ISO-8601 UTC timestamp set when the quest is marked done.
   final DateTime? completedAt;
 
-  /// Computed XP reward for this quest (balanced mode).
-  int get xp => XpRules.reward(difficulty, DifficultyMode.balanced);
+  /// Boss quests are weekly auto-generated challenges with 5× XP.
+  final bool isBoss;
+
+  static const int bossXp = 2500;
+
+  /// Computed XP reward for this quest (balanced mode; boss quests always 2500).
+  int get xp => isBoss ? bossXp : XpRules.reward(difficulty, DifficultyMode.balanced);
 
   Quest copyWith({
     String? code,
@@ -44,6 +50,7 @@ class Quest {
     QuestSchedule? schedule,
     bool? done,
     Object? completedAt = _sentinel,
+    bool? isBoss,
   }) {
     return Quest(
       id: id,
@@ -59,6 +66,7 @@ class Quest {
       completedAt: completedAt == _sentinel
           ? this.completedAt
           : completedAt as DateTime?,
+      isBoss: isBoss ?? this.isBoss,
     );
   }
 
@@ -76,6 +84,7 @@ class Quest {
     'schedule': schedule.name,
     'done': done,
     if (completedAt != null) 'completedAt': completedAt!.toIso8601String(),
+    if (isBoss) 'isBoss': true,
   };
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -101,6 +110,7 @@ class Quest {
     completedAt: json['completedAt'] != null
         ? DateTime.tryParse(json['completedAt'] as String)
         : null,
+    isBoss: json['isBoss'] as bool? ?? false,
   );
 }
 

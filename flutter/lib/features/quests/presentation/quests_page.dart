@@ -420,7 +420,11 @@ class _BoardQuestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDone = quest.done;
     final diffColor = AppColors.difficulty[quest.difficulty.index];
-    final reward = XpRules.reward(quest.difficulty, mode);
+    final reward = quest.isBoss
+        ? Quest.bossXp
+        : XpRules.reward(quest.difficulty, mode);
+
+    final isBoss = quest.isBoss;
 
     return GestureDetector(
       onTap: isDone ? null : onTap,
@@ -431,7 +435,10 @@ class _BoardQuestCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: isBoss && !isDone ? AppColors.accentBorder : AppColors.border,
+            width: isBoss && !isDone ? 1.5 : 1.0,
+          ),
         ),
         child: Opacity(
           opacity: isDone ? 0.5 : 1.0,
@@ -443,13 +450,21 @@ class _BoardQuestCard extends StatelessWidget {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceIcon,
+                  color: isBoss && !isDone
+                      ? AppColors.accent.withValues(alpha: 0.15)
+                      : AppColors.surfaceIcon,
                   borderRadius: BorderRadius.circular(Radii.iconTile),
-                  border: Border.all(color: AppColors.borderStrong),
+                  border: Border.all(
+                    color: isBoss && !isDone
+                        ? AppColors.accentBorder
+                        : AppColors.borderStrong,
+                  ),
                 ),
                 child: Text(
                   quest.code,
-                  style: AppType.code.copyWith(color: diffColor),
+                  style: AppType.code.copyWith(
+                    color: isBoss && !isDone ? AppColors.accent : diffColor,
+                  ),
                 ),
               ),
               const SizedBox(width: Gap.lg),
@@ -458,14 +473,43 @@ class _BoardQuestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      quest.name,
-                      style: AppType.cardTitle.copyWith(
-                        color: isDone ? AppColors.muted : AppColors.textPrimary,
-                        decoration: isDone ? TextDecoration.lineThrough : null,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            quest.name,
+                            style: AppType.cardTitle.copyWith(
+                              color: isDone
+                                  ? AppColors.muted
+                                  : AppColors.textPrimary,
+                              decoration:
+                                  isDone ? TextDecoration.lineThrough : null,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isBoss && !isDone) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: Text(
+                              'BOSS',
+                              style: AppType.code.copyWith(
+                                color: AppColors.canvas,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

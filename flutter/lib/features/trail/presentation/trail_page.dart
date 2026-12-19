@@ -442,7 +442,9 @@ class _TrailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final category = quest.category.uppercase;
     final meta = '$category · ${quest.time}';
-    final xpLabel = '+${XpRules.reward(quest.difficulty, mode)}';
+    final xpLabel = quest.isBoss
+        ? '+${Quest.bossXp}'
+        : '+${XpRules.reward(quest.difficulty, mode)}';
 
     return IntrinsicHeight(
       child: Row(
@@ -501,6 +503,7 @@ class _TrailRow extends StatelessWidget {
                 meta: meta,
                 xpLabel: xpLabel,
                 state: nodeState,
+                isBoss: quest.isBoss,
                 onStartFocus: onStartFocus,
                 onDone: onDone,
                 onTap: onTap,

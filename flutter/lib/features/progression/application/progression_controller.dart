@@ -143,10 +143,9 @@ class ProgressionController extends Notifier<ProgressionFullState> {
   /// Complete a quest: mark done, flash, then award XP + grow attributes + log.
   Future<void> completeQuest(Quest quest) async {
     if (quest.done) return;
-    final xp = XpRules.reward(
-      quest.difficulty,
-      ref.read(difficultyModeProvider),
-    );
+    final xp = quest.isBoss
+        ? Quest.bossXp
+        : XpRules.reward(quest.difficulty, ref.read(difficultyModeProvider));
     await ref.read(questListProvider.notifier).complete(quest.id);
     showFlash(xp: xp, name: quest.name);
     if (ref.read(soundEnabledProvider)) AppSounds.questComplete();

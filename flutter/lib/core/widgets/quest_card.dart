@@ -16,6 +16,7 @@ class QuestCard extends StatelessWidget {
     required this.meta,
     required this.xpLabel,
     required this.state, // 'cleared', 'live', 'ahead'
+    this.isBoss = false,
     this.onStartFocus,
     this.onDone,
     this.onTap,
@@ -28,6 +29,7 @@ class QuestCard extends StatelessWidget {
   final String meta;
   final String xpLabel;
   final String state;
+  final bool isBoss;
   final VoidCallback? onStartFocus;
   final VoidCallback? onDone;
   final VoidCallback? onTap;
@@ -38,6 +40,7 @@ class QuestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCleared = state == 'cleared';
     final isLive = state == 'live';
+    final showAccentBorder = isLive || isBoss;
 
     return GestureDetector(
       onTap: isLive ? null : onTap,
@@ -50,7 +53,8 @@ class QuestCard extends StatelessWidget {
           color: isLive ? null : AppColors.surface,
           borderRadius: BorderRadius.circular(Radii.trailCard),
           border: Border.all(
-            color: isLive ? AppColors.accentBorder : AppColors.border,
+            color: showAccentBorder ? AppColors.accentBorder : AppColors.border,
+            width: isBoss ? 1.5 : 1.0,
           ),
         ),
         child: Opacity(
@@ -81,18 +85,44 @@ class QuestCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          name,
-                          style: AppType.trailTitle.copyWith(
-                            color: isCleared
-                                ? AppColors.muted
-                                : AppColors.textPrimary,
-                            decoration: isCleared
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                name,
+                                style: AppType.trailTitle.copyWith(
+                                  color: isCleared
+                                      ? AppColors.muted
+                                      : AppColors.textPrimary,
+                                  decoration: isCleared
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (isBoss) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.accent,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                                child: Text(
+                                  'BOSS',
+                                  style: AppType.code.copyWith(
+                                    color: AppColors.canvas,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 2),
                         Text(meta.toUpperCase(), style: AppType.metaLabel),
