@@ -14,6 +14,7 @@ import '../../progression/application/progression_controller.dart';
 import '../../progression/domain/xp_rules.dart';
 import '../../quests/application/quest_providers.dart';
 import '../../quests/domain/quest.dart';
+import '../../progression/application/stats_providers.dart';
 import '../../settings/application/settings_controller.dart';
 
 /// Trail (Home) screen — "where am I in today's journey".
@@ -60,7 +61,7 @@ class _TrailPageState extends ConsumerState<TrailPage> {
 
     // Compute stats
     final pct = totalCount > 0 ? (clearedCount * 100 ~/ totalCount) : 0;
-    final weekPct = 86; // Mock — real data from Progress later
+    final weekPct = ref.watch(weekActiveRateProvider);
     final need = XpRules.need(prog.level);
     final filledTicks = XpRules.filledTicks(prog.level, prog.xpIntoLevel);
     final xpToNext = need - prog.xpIntoLevel;
