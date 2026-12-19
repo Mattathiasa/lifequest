@@ -6,183 +6,200 @@
   <title>LifeQuest — Level Up Your Real Life</title>
   <meta name="description" content="Turn real-life goals and habits into an RPG-style adventure. Earn XP, level up, and grow your character as you complete daily quests.">
   <meta property="og:title" content="LifeQuest — Level Up Your Real Life">
-  <meta property="og:description" content="Turn real-life goals and habits into an RPG-style adventure.">
+  <meta property="og:description" content="Turn goals and habits into an RPG adventure. Download the Android app.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%2305070A'/><text x='50' y='70' font-family='monospace' font-size='46' font-weight='700' text-anchor='middle' fill='%23C7F022'>LQ</text></svg>">
-  <!-- Three.js + GSAP loaded before body so ThreeScene can reference canvas -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 </head>
 <body>
 
-  <!-- Three.js canvas — fixed behind everything -->
   <canvas id="bg-canvas"></canvas>
 
   <!-- Nav -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <span class="nav-logo">LIFEQUEST</span>
-      <a class="nav-cta" href="#waitlist">Get early access</a>
+      <a class="nav-dl" href="https://github.com/Mattathiasa/lifequest/releases/latest/download/lifequest-release.apk">↓ Download</a>
     </div>
   </nav>
 
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <p class="eyebrow hero-eyebrow">LIFEQUEST · EARLY ACCESS</p>
-      <h1 class="hero-title">
-        <span class="word">Level</span> <span class="word">up</span><br>
-        <span class="word">your</span> <span class="word">real</span> <span class="word">life.</span>
-      </h1>
-      <p class="hero-sub">Turn goals, habits, and routines into an RPG adventure. Earn&nbsp;XP, level up, and watch your character grow as you clear daily quests.</p>
+      <div class="hero-inner">
 
-      <!-- Phone mockup -->
-      <div class="phone-wrap">
-        <div class="phone-mockup">
-          <div class="phone-bezel">
-            <div class="phone-screen">
+        <div class="hero-left">
+          <p class="eyebrow hero-eyebrow">AVAILABLE ON ANDROID · EARLY ACCESS</p>
+          <h1 class="hero-title">
+            <span class="word">Level</span> <span class="word">up</span><br>
+            <span class="word">your</span> <span class="word">real</span> <span class="word">life.</span>
+          </h1>
+          <p class="hero-sub">Turn goals, habits, and routines into an RPG adventure. Earn&nbsp;XP, level up, and watch your character grow as you clear daily quests.</p>
+          <div class="hero-cta-row">
+            <a class="btn-primary" href="https://github.com/Mattathiasa/lifequest/releases/latest/download/lifequest-release.apk">↓ Download APK</a>
+            <a class="btn-outline" href="./prototype/" target="_blank" rel="noopener">View Demo →</a>
+          </div>
+        </div>
 
-              <!-- Status bar -->
-              <div class="status-bar">
-                <span class="status-time">9:41</span>
-                <div class="dynamic-island"></div>
-                <div class="status-right">
-                  <span class="mono-xs">5G</span>
-                  <span class="accent mono-xs">86%</span>
-                </div>
-              </div>
+        <div class="hero-right">
+          <div class="phone-wrap">
+            <div class="phone-mockup">
+              <div class="phone-bezel">
+                <div class="phone-screen">
 
-              <!-- Greeting -->
-              <div class="mock-greeting">
-                <span class="mono-xs">TUE 26 AUG · DAY 14</span>
-                <div class="mock-title">Good morning, Matt</div>
-                <div class="mock-sub">Next up: deep work block.</div>
-              </div>
-
-              <!-- Hero level card -->
-              <div class="mock-hero-card">
-                <div class="hero-card-top">
-                  <div class="hero-level-left">
-                    <span class="hero-level-num">12</span>
-                    <span class="mono-xs">LEVEL</span>
+                  <div class="status-bar">
+                    <span class="status-time">9:41</span>
+                    <div class="dynamic-island"></div>
+                    <div class="status-right">
+                      <span class="mono-xs">5G</span>
+                      <span class="accent mono-xs">86%</span>
+                    </div>
                   </div>
-                  <div class="hero-xp-right">
-                    <div class="accent" style="font:600 11px/1 Sora;letter-spacing:-.01em">2,450 XP</div>
-                    <div class="mono-xs" style="margin-top:5px">290 to next</div>
+
+                  <div class="mock-greeting">
+                    <span class="mono-xs">TUE 26 AUG · DAY 14</span>
+                    <div class="mock-title">Good morning, Matt</div>
+                    <div class="mock-sub">Next up: deep work block.</div>
                   </div>
-                </div>
-                <div class="mock-ticks">
-                  <span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
-                </div>
-                <div class="hero-stats">
-                  <div><span class="mono-xs">STREAK</span><div class="stat-val">14</div></div>
-                  <div><span class="mono-xs">TODAY</span><div class="stat-val accent">72%</div></div>
-                  <div><span class="mono-xs">THIS WEEK</span><div class="stat-val">86%</div></div>
+
+                  <div class="mock-hero-card">
+                    <div class="hero-card-top">
+                      <div class="hero-level-left">
+                        <span class="hero-level-num">12</span>
+                        <span class="mono-xs">LEVEL</span>
+                      </div>
+                      <div class="hero-xp-right">
+                        <div class="accent" style="font:600 11px/1 Sora;letter-spacing:-.01em">2,450 XP</div>
+                        <div class="mono-xs" style="margin-top:5px">290 to next</div>
+                      </div>
+                    </div>
+                    <div class="mock-ticks">
+                      <span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick filled"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+                    </div>
+                    <div class="hero-stats">
+                      <div><span class="mono-xs">STREAK</span><div class="stat-val">14</div></div>
+                      <div><span class="mono-xs">TODAY</span><div class="stat-val accent">72%</div></div>
+                      <div><span class="mono-xs">THIS WEEK</span><div class="stat-val">86%</div></div>
+                    </div>
+                  </div>
+
+                  <div class="mock-section-header">
+                    <span class="mock-section-label">Today's trail</span>
+                    <span class="mono-xs">4 of 6 cleared</span>
+                  </div>
+
+                  <div class="trail-list">
+                    <div class="trail-item">
+                      <div class="trail-node done"><span>✓</span></div>
+                      <div class="trail-card done">
+                        <span class="trail-name struck">Morning Workout</span>
+                        <span class="mono-xs">+150</span>
+                      </div>
+                    </div>
+                    <div class="trail-item">
+                      <div class="trail-node done"><span>✓</span></div>
+                      <div class="trail-card done">
+                        <span class="trail-name struck">Drink 2L Water</span>
+                        <span class="mono-xs">+80</span>
+                      </div>
+                    </div>
+                    <div class="trail-item">
+                      <div class="trail-node live"><span class="mono-xs">03</span></div>
+                      <div class="trail-card live">
+                        <span class="trail-name">Deep Work Block</span>
+                        <span class="accent mono-xs">+280</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="side-quest-card">
+                    <div class="side-quest-blob"></div>
+                    <div class="side-quest-header">
+                      <span class="accent mono-xs">SIDE QUEST · RARE</span>
+                      <span class="mono-xs">expires 23:59</span>
+                    </div>
+                    <div class="side-quest-title">Do the one thing you've been avoiding.</div>
+                    <div class="side-quest-footer">
+                      <span class="accent" style="font:700 16px/1 Sora">+300 XP</span>
+                      <span class="side-quest-cta">Accept</span>
+                    </div>
+                  </div>
+
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
 
-              <!-- Trail header -->
-              <div class="mock-section-header">
-                <span class="mock-section-label">Today's trail</span>
-                <span class="mono-xs">4 of 6 cleared</span>
-              </div>
-
-              <!-- Trail items -->
-              <div class="trail-list">
-                <!-- Cleared quest -->
-                <div class="trail-item">
-                  <div class="trail-node done"><span>✓</span></div>
-                  <div class="trail-card done">
-                    <span class="trail-name struck">Morning Workout</span>
-                    <span class="mono-xs">+150</span>
-                  </div>
-                </div>
-                <!-- Cleared quest -->
-                <div class="trail-item">
-                  <div class="trail-node done"><span>✓</span></div>
-                  <div class="trail-card done">
-                    <span class="trail-name struck">Drink 2L Water</span>
-                    <span class="mono-xs">+80</span>
-                  </div>
-                </div>
-                <!-- Live quest -->
-                <div class="trail-item">
-                  <div class="trail-node live"><span class="mono-xs">03</span></div>
-                  <div class="trail-card live">
-                    <span class="trail-name">Deep Work Block</span>
-                    <span class="accent mono-xs">+280</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Side quest card -->
-              <div class="side-quest-card">
-                <div class="side-quest-blob"></div>
-                <div class="side-quest-header">
-                  <span class="accent mono-xs">SIDE QUEST · RARE</span>
-                  <span class="mono-xs">expires 23:59</span>
-                </div>
-                <div class="side-quest-title">Do the one thing you've been avoiding.</div>
-                <div class="side-quest-footer">
-                  <span class="accent" style="font:700 16px/1 Sora">+300 XP</span>
-                  <span class="side-quest-cta">Accept</span>
-                </div>
-              </div>
-
-            </div><!-- /phone-screen -->
-          </div><!-- /phone-bezel -->
-        </div><!-- /phone-mockup -->
-      </div><!-- /phone-wrap -->
-
-      <!-- Waitlist form -->
-      <form class="waitlist-form" id="waitlist-form">
-        <input type="email" id="hero-email" placeholder="your@email.com" required aria-label="Email address">
-        <button type="submit">Join waitlist</button>
-      </form>
-      <p class="form-note">No spam. Just launch updates.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Features -->
+  <!-- Features — Bento Grid -->
   <section class="features">
     <div class="container">
       <p class="eyebrow section-eyebrow">WHAT YOU GET</p>
-      <div class="feature-grid">
-        <div class="feature-card">
+      <div class="feature-bento">
+
+        <div class="feature-card feature-card--hero">
           <span class="feature-icon accent">✦</span>
-          <h3>Daily Quests</h3>
-          <p>Real-life tasks become quests with XP rewards. Clear them to progress your trail and build momentum.</p>
+          <h3>Quest Trail</h3>
+          <p>Your day unfolds as a connected trail — not a list. Each node pulses live when it's your active quest.</p>
+          <div class="bento-trail">
+            <div class="bento-trail-item">
+              <div class="bento-node bento-node--done">✓</div>
+              <div class="bento-label struck">Morning Run</div>
+              <div class="bento-xp mono-xs">+150</div>
+            </div>
+            <div class="bento-trail-item">
+              <div class="bento-node bento-node--done">✓</div>
+              <div class="bento-label struck">Read 20 Pages</div>
+              <div class="bento-xp mono-xs">+80</div>
+            </div>
+            <div class="bento-trail-item">
+              <div class="bento-node bento-node--live"></div>
+              <div class="bento-label">Deep Work Block</div>
+              <div class="bento-xp accent mono-xs">+280</div>
+            </div>
+          </div>
         </div>
+
+        <div class="feature-card">
+          <span class="feature-icon accent">◎</span>
+          <h3>Focus Timer</h3>
+          <p>Start a focused session for any quest. A live timer and XP bar keep you locked in until it's done.</p>
+        </div>
+
         <div class="feature-card">
           <span class="feature-icon accent">⬆</span>
           <h3>XP & Levels</h3>
           <p>A clean formula: 250&nbsp;XP per level. Difficulty multipliers make hard quests matter more.</p>
         </div>
+
         <div class="feature-card">
           <span class="feature-icon">⟳</span>
           <h3>Streaks</h3>
           <p>Build daily consistency. Streak freezes protect your chain when life gets in the way.</p>
         </div>
+
         <div class="feature-card">
           <span class="feature-icon">⬡</span>
           <h3>Skill Tree</h3>
           <p>Seven branches — Health, Intellect, Focus, and more. Nodes unlock as your attributes grow.</p>
         </div>
-        <div class="feature-card">
-          <span class="feature-icon accent">◎</span>
-          <h3>Focus Timer</h3>
-          <p>Start a focused session for any quest. A live timer and XP bar keep you locked in.</p>
-        </div>
+
         <div class="feature-card">
           <span class="feature-icon">▦</span>
           <h3>Progress Charts</h3>
           <p>Weekly XP bars and a 42-day heatmap. See exactly when you're most productive.</p>
         </div>
+
       </div>
     </div>
   </section>
@@ -247,24 +264,41 @@
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="cta" id="waitlist">
+  <!-- Demo -->
+  <section class="demo-section">
     <div class="container">
-      <p class="eyebrow section-eyebrow">EARLY ACCESS</p>
-      <h2 class="cta-heading">Start your adventure.</h2>
-      <p class="cta-sub">Join the waitlist. We'll let you know when it's ready.</p>
-      <form class="waitlist-form cta-form" id="cta-form">
-        <input type="email" id="cta-email" placeholder="your@email.com" required aria-label="Email address">
-        <button type="submit">Join waitlist</button>
-      </form>
-      <p class="form-note">No spam. Just launch updates.</p>
+      <p class="eyebrow section-eyebrow">INTERACTIVE PROTOTYPE</p>
+      <h2>See every screen, every interaction.</h2>
+      <p class="demo-sub">Tap through the full app — trail, quests, focus timer, character, progress — without installing anything.</p>
+      <a class="btn-primary btn-large" href="./prototype/" target="_blank" rel="noopener">Open Interactive Demo →</a>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="download-section" id="download">
+    <div class="container">
+      <p class="eyebrow section-eyebrow">AVAILABLE NOW</p>
+      <h2 class="download-heading">Start your adventure.</h2>
+      <p class="download-sub">Free download. No account required to try.</p>
+      <div class="download-buttons">
+        <a class="btn-primary btn-xlarge" href="https://github.com/Mattathiasa/lifequest/releases/latest/download/lifequest-release.apk">↓ Release Build</a>
+        <a class="btn-outline btn-xlarge" href="https://github.com/Mattathiasa/lifequest/releases/latest/download/lifequest-debug.apk">↓ Debug Build</a>
+      </div>
+      <p class="coming-soon-note">Google Play · App Store · Coming 2025</p>
+      <a class="github-link" href="https://github.com/Mattathiasa/lifequest" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        View source on GitHub
+      </a>
     </div>
   </section>
 
   <!-- Footer -->
   <footer>
-    <div class="container">
+    <div class="container footer-inner">
       <p class="footer-tag mono-sm">LIFEQUEST 1.0 · LEVEL UP YOUR REAL LIFE</p>
+      <a href="https://github.com/Mattathiasa/lifequest" target="_blank" rel="noopener" class="footer-github" aria-label="GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      </a>
     </div>
   </footer>
 

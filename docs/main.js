@@ -210,30 +210,25 @@ function initAnimations() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return; // CSS fallback handles visibility
 
+  // ── Set initial states ─────────────────────────────────────────────────────
+  gsap.set('#nav',              { autoAlpha: 0, y: -24 });
+  gsap.set('.hero-eyebrow',     { autoAlpha: 0, y: 10 });
+  gsap.set('.hero-title .word', { autoAlpha: 0, y: 50 });
+  gsap.set('.hero-sub',         { autoAlpha: 0, y: 16 });
+  gsap.set('.phone-wrap',       { autoAlpha: 0, y: 80 });
+  gsap.set('.hero-cta-row',     { autoAlpha: 0, y: 20 });
+
   // ── Load timeline ──────────────────────────────────────────────────────────
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-  tl.to('#nav', { autoAlpha: 1, y: 0, duration: 0.5 }, 0)
-    .to('.hero-eyebrow', { autoAlpha: 1, y: 0, duration: 0.6 }, 0.25)
-    .to('.hero-title .word', {
-      autoAlpha: 1,
-      y: 0,
-      stagger: 0.07,
-      duration: 0.7,
-    }, 0.35)
-    .to('.hero-sub', { autoAlpha: 1, y: 0, duration: 0.7 }, 0.65)
-    .to('.phone-wrap', { autoAlpha: 1, y: 0, duration: 1.0 }, 0.45)
-    .to('#waitlist-form', { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
+  tl.to('#nav',              { autoAlpha: 1, y: 0, duration: 0.5 }, 0)
+    .to('.hero-eyebrow',     { autoAlpha: 1, y: 0, duration: 0.6 }, 0.25)
+    .to('.hero-title .word', { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.7 }, 0.35)
+    .to('.hero-sub',         { autoAlpha: 1, y: 0, duration: 0.7 }, 0.65)
+    .to('.phone-wrap',       { autoAlpha: 1, y: 0, duration: 1.0 }, 0.45)
+    .to('.hero-cta-row',     { autoAlpha: 1, y: 0, duration: 0.6 }, 1.0);
 
-  // Set initial from-states for load timeline
-  gsap.set('#nav',             { y: -24 });
-  gsap.set('.hero-eyebrow',    { y: 10 });
-  gsap.set('.hero-title .word',{ y: 50 });
-  gsap.set('.hero-sub',        { y: 16 });
-  gsap.set('.phone-wrap',      { y: 80 });
-  gsap.set('#waitlist-form',   { y: 20 });
-
-  // ── Phone parallax on hero scroll ──────────────────────────────────────────
+  // ── Phone parallax + 3D tilt on hero scroll ────────────────────────────────
   gsap.to('.phone-wrap', {
     y: -50,
     ease: 'none',
@@ -245,7 +240,19 @@ function initAnimations() {
     },
   });
 
-  // ── Feature cards ──────────────────────────────────────────────────────────
+  gsap.to('.phone-mockup', {
+    rotateY: 8,
+    rotateX: -4,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '.hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 1,
+    },
+  });
+
+  // ── Feature cards bento ────────────────────────────────────────────────────
   gsap.fromTo('.feature-card',
     { autoAlpha: 0, y: 40 },
     {
@@ -298,63 +305,35 @@ function initAnimations() {
     });
   });
 
-  // ── CTA section ────────────────────────────────────────────────────────────
-  gsap.set('.cta', { scale: 0.97 });
-  gsap.to('.cta', {
-    autoAlpha: 1,
-    scale: 1,
-    duration: 0.7,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '.cta',
-      start: 'top 82%',
-    },
-  });
-}
-
-// ── Waitlist form logic ───────────────────────────────────────────────────────
-
-const FORM_ENDPOINT = ''; // e.g. 'https://formspree.io/f/YOUR_ID'
-
-function handleForm(formId) {
-  const form = document.getElementById(formId);
-  if (!form) return;
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = form.querySelector('input[type="email"]');
-    const btn   = form.querySelector('button');
-    const email = input.value.trim();
-    if (!email) return;
-
-    const original = btn.textContent;
-
-    if (FORM_ENDPOINT) {
-      btn.textContent = 'Joining…';
-      btn.disabled = true;
-      try {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-        });
-        btn.textContent = res.ok ? 'You\'re in ✦' : 'Try again';
-        if (res.ok) input.value = '';
-      } catch {
-        btn.textContent = 'Try again';
-      }
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.disabled = false;
-      }, 3200);
-    } else {
-      window.location.href =
-        'mailto:mattathiasabraham@gmail.com?subject=LifeQuest%20Waitlist&body=' +
-        encodeURIComponent('Waitlist signup: ' + email);
-      btn.textContent = 'Email opened ✦';
-      setTimeout(() => { btn.textContent = original; }, 3200);
+  // ── Demo section reveal ────────────────────────────────────────────────────
+  gsap.fromTo('.demo-section',
+    { autoAlpha: 0, y: 32 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.7,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.demo-section',
+        start: 'top 80%',
+      },
     }
-  });
+  );
+
+  // ── Download section reveal ────────────────────────────────────────────────
+  gsap.fromTo('.download-section',
+    { autoAlpha: 0, scale: 0.97 },
+    {
+      autoAlpha: 1,
+      scale: 1,
+      duration: 0.7,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.download-section',
+        start: 'top 82%',
+      },
+    }
+  );
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
@@ -362,6 +341,4 @@ function handleForm(formId) {
 document.addEventListener('DOMContentLoaded', () => {
   new ThreeScene();
   initAnimations();
-  handleForm('waitlist-form');
-  handleForm('cta-form');
 });
