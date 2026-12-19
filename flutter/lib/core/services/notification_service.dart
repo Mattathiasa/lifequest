@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -15,6 +16,7 @@ class NotificationService {
 
   /// Initialize the notification service.
   Future<void> initialize() async {
+    if (kIsWeb) return;
     if (_initialized) return;
 
     tz.initializeTimeZones();
@@ -39,6 +41,7 @@ class NotificationService {
 
   /// Request notification permissions.
   Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
     final android = _notifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -71,6 +74,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
     await _notifications.zonedSchedule(
       0, // Notification ID
       title,
@@ -93,13 +97,43 @@ class NotificationService {
     );
   }
 
+  /// Schedule a daily streak warning at the specified hour and minute (ID 1).
+  Future<void> scheduleStreakWarning({
+    required int hour,
+    required int minute,
+  }) async {
+    if (kIsWeb) return;
+    await _notifications.zonedSchedule(
+      1,
+      'Streak at risk!',
+      "Don't let your streak end today. Complete at least one quest.",
+      _nextInstanceOfTime(hour, minute),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'streak_warning',
+          'Streak Warnings',
+          channelDescription: 'Warns you before your streak breaks',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
   /// Cancel all scheduled notifications.
   Future<void> cancelAll() async {
+    if (kIsWeb) return;
     await _notifications.cancelAll();
   }
 
   /// Cancel a specific notification by ID.
   Future<void> cancel(int id) async {
+    if (kIsWeb) return;
     await _notifications.cancel(id);
   }
 
@@ -124,6 +158,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
     await _notifications.show(
       0,
       title,
