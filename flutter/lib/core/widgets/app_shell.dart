@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/progression/application/progression_controller.dart';
+import '../../features/progression/presentation/combo_overlay.dart';
 import '../../features/progression/presentation/complete_overlay.dart';
 import '../../features/progression/presentation/level_up_overlay.dart';
 import '../../features/trail/presentation/trail_page.dart';
@@ -60,6 +61,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         _showLevelUpOverlay(overlay.levelUp!);
         ctrl.clearLevelUp();
       }
+      if (overlay.combo != null) {
+        _showComboOverlay(overlay.combo!);
+        ctrl.clearCombo();
+      }
     });
 
     return Scaffold(
@@ -99,6 +104,18 @@ class _AppShellState extends ConsumerState<AppShell> {
       builder: (_) => LevelUpOverlay(
         oldLevel: previousLevel,
         newLevel: prog.progression.level,
+        onDismiss: () => Navigator.of(context, rootNavigator: true).pop(),
+      ),
+    );
+  }
+
+  void _showComboOverlay(int count) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      barrierDismissible: false,
+      builder: (_) => ComboOverlay(
+        count: count,
         onDismiss: () => Navigator.of(context, rootNavigator: true).pop(),
       ),
     );
