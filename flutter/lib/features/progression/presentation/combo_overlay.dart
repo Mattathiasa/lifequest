@@ -8,11 +8,7 @@ import '../../../core/utils/haptics.dart';
 /// Full-screen overlay celebrating a session combo milestone (3, 5, 7, 10
 /// quests completed back-to-back). Auto-dismisses after 2000ms.
 class ComboOverlay extends StatefulWidget {
-  const ComboOverlay({
-    super.key,
-    required this.count,
-    required this.onDismiss,
-  });
+  const ComboOverlay({super.key, required this.count, required this.onDismiss});
 
   final int count;
   final VoidCallback onDismiss;

@@ -62,37 +62,36 @@ abstract final class BossQuestService {
     return q;
   }
 
-  static (String, String, String) _template(QuestCategory cat) =>
-      switch (cat) {
-        QuestCategory.health => (
-          'Master Workout',
-          'Complete a full 60-minute workout pushing past your usual limits.',
-          '60 min',
-        ),
-        QuestCategory.learning => (
-          'Deep Study Session',
-          'Study for 3 uninterrupted hours on a topic you want to master.',
-          '3 hr',
-        ),
-        QuestCategory.productivity => (
-          'Conquer the Week',
-          'Clear your entire task list before midnight without distractions.',
-          '90 min',
-        ),
-        QuestCategory.social => (
-          'Community Builder',
-          'Have 5 meaningful conversations or intentional connections today.',
-          '2 hr',
-        ),
-        QuestCategory.finance => (
-          'Financial Audit',
-          'Review your budget, track all expenses, and set next week\'s goals.',
-          '45 min',
-        ),
-        QuestCategory.mindfulness => (
-          'Inner Peace Marathon',
-          'Complete 60 minutes of meditation, journaling, or breathwork.',
-          '60 min',
-        ),
-      };
+  static (String, String, String) _template(QuestCategory cat) => switch (cat) {
+    QuestCategory.health => (
+      'Master Workout',
+      'Complete a full 60-minute workout pushing past your usual limits.',
+      '60 min',
+    ),
+    QuestCategory.learning => (
+      'Deep Study Session',
+      'Study for 3 uninterrupted hours on a topic you want to master.',
+      '3 hr',
+    ),
+    QuestCategory.productivity => (
+      'Conquer the Week',
+      'Clear your entire task list before midnight without distractions.',
+      '90 min',
+    ),
+    QuestCategory.social => (
+      'Community Builder',
+      'Have 5 meaningful conversations or intentional connections today.',
+      '2 hr',
+    ),
+    QuestCategory.finance => (
+      'Financial Audit',
+      'Review your budget, track all expenses, and set next week\'s goals.',
+      '45 min',
+    ),
+    QuestCategory.mindfulness => (
+      'Inner Peace Marathon',
+      'Complete 60 minutes of meditation, journaling, or breathwork.',
+      '60 min',
+    ),
+  };
 }

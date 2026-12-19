@@ -593,23 +593,14 @@ class _HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _categoryLabel(event.category),
-                  style: AppType.bodySmall,
-                ),
-                Text(
-                  _relativeDate(event.at),
-                  style: AppType.metaLabel,
-                ),
+                Text(_categoryLabel(event.category), style: AppType.bodySmall),
+                Text(_relativeDate(event.at), style: AppType.metaLabel),
               ],
             ),
           ),
           Text(
             '+${event.xp} XP',
-            style: AppType.code.copyWith(
-              color: AppColors.accent,
-              fontSize: 11,
-            ),
+            style: AppType.code.copyWith(color: AppColors.accent, fontSize: 11),
           ),
         ],
       ),
@@ -638,8 +629,18 @@ class _HistoryRow extends StatelessWidget {
     if (diff == 1) return 'Yesterday';
     if (diff < 7) return '$diff days ago';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[at.month - 1]} ${at.day}';
   }

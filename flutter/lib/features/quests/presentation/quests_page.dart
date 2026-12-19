@@ -436,7 +436,9 @@ class _BoardQuestCard extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
-            color: isBoss && !isDone ? AppColors.accentBorder : AppColors.border,
+            color: isBoss && !isDone
+                ? AppColors.accentBorder
+                : AppColors.border,
             width: isBoss && !isDone ? 1.5 : 1.0,
           ),
         ),
@@ -482,8 +484,9 @@ class _BoardQuestCard extends StatelessWidget {
                               color: isDone
                                   ? AppColors.muted
                                   : AppColors.textPrimary,
-                              decoration:
-                                  isDone ? TextDecoration.lineThrough : null,
+                              decoration: isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -418,65 +418,74 @@ class _AiRow extends StatelessWidget {
           color: awaitingKey ? AppColors.accentBorder : AppColors.border,
         ),
       ),
-      child: awaitingKey ? _KeyEntryContent(controller: keyController, onSubmit: onSubmitKey) : Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.accentBorder),
-            ),
-            child: generating
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.accent,
-                    ),
-                  )
-                : const Text(
-                    '✦',
-                    style: TextStyle(color: AppColors.accent, fontSize: 14),
-                  ),
-          ),
-          const SizedBox(width: Gap.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: awaitingKey
+          ? _KeyEntryContent(controller: keyController, onSubmit: onSubmitKey)
+          : Row(
               children: [
-                Text(
-                  switch ((hasResult, generating)) {
-                    (true, _)   => 'From "${result!.prompt}"',
-                    (false, true)  => 'Designing your chain…',
-                    (false, false) => 'Generate with AI',
-                  },
-                  style: AppType.trailTitle.copyWith(color: AppColors.textPrimary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.accentBorder),
+                  ),
+                  child: generating
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.accent,
+                          ),
+                        )
+                      : const Text(
+                          '✦',
+                          style: TextStyle(
+                            color: AppColors.accent,
+                            fontSize: 14,
+                          ),
+                        ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  hasResult
-                      ? 'Edit anything before it joins your trail.'
-                      : 'Describe a goal, get a quest chain back.',
-                  style: AppType.bodySmall,
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        switch ((hasResult, generating)) {
+                          (true, _) => 'From "${result!.prompt}"',
+                          (false, true) => 'Designing your chain…',
+                          (false, false) => 'Generate with AI',
+                        },
+                        style: AppType.trailTitle.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hasResult
+                            ? 'Edit anything before it joins your trail.'
+                            : 'Describe a goal, get a quest chain back.',
+                        style: AppType.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
+                if (!generating)
+                  GestureDetector(
+                    onTap: hasResult ? onRedo : onTryIt,
+                    child: Text(
+                      hasResult ? 'Redo' : 'Try it',
+                      style: AppType.buttonSecondary.copyWith(
+                        color: AppColors.accent,
+                      ),
+                    ),
+                  ),
               ],
             ),
-          ),
-          if (!generating)
-            GestureDetector(
-              onTap: hasResult ? onRedo : onTryIt,
-              child: Text(
-                hasResult ? 'Redo' : 'Try it',
-                style: AppType.buttonSecondary.copyWith(color: AppColors.accent),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -494,7 +503,10 @@ class _KeyEntryContent extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text('✦', style: TextStyle(color: AppColors.accent, fontSize: 14)),
+            const Text(
+              '✦',
+              style: TextStyle(color: AppColors.accent, fontSize: 14),
+            ),
             const SizedBox(width: Gap.sm),
             Text(
               'Paste your API key to generate',
@@ -514,7 +526,10 @@ class _KeyEntryContent extends StatelessWidget {
                 decoration: const InputDecoration(
                   hintText: 'sk-… or OpenRouter key',
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
                 ),
                 onSubmitted: (_) => onSubmit(),
                 textInputAction: TextInputAction.go,
@@ -524,7 +539,10 @@ class _KeyEntryContent extends StatelessWidget {
             GestureDetector(
               onTap: onSubmit,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.accent,
                   borderRadius: BorderRadius.circular(Radii.button),

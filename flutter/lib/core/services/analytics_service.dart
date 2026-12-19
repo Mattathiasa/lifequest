@@ -29,10 +29,7 @@ class AnalyticsService {
     } catch (_) {}
   }
 
-  Future<void> logLevelUp({
-    required int level,
-    required int totalXp,
-  }) async {
+  Future<void> logLevelUp({required int level, required int totalXp}) async {
     try {
       await _fa.logLevelUp(level: level);
       await _fa.logEvent(
@@ -50,10 +47,7 @@ class AnalyticsService {
 
   Future<void> logStreakMilestone({required int days}) async {
     try {
-      await _fa.logEvent(
-        name: 'streak_milestone',
-        parameters: {'days': days},
-      );
+      await _fa.logEvent(name: 'streak_milestone', parameters: {'days': days});
     } catch (_) {}
   }
 

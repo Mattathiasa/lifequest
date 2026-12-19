@@ -28,7 +28,7 @@ class OverlayState {
 
   final ({int xp, String name})? flash;
   final int? levelUp; // previous level when level-up queued
-  final int? combo;   // quest count at combo milestone
+  final int? combo; // quest count at combo milestone
 
   OverlayState copyWith({
     Object? flash = _unset,
@@ -369,7 +369,8 @@ final streakAtRiskProvider = Provider<bool>((ref) {
   final prog = ref.watch(progressionStateProvider);
   if (prog.streak <= 1) return false;
   final now = DateTime.now();
-  final clearedToday = prog.lastClearedDay != null &&
+  final clearedToday =
+      prog.lastClearedDay != null &&
       prog.lastClearedDay!.year == now.year &&
       prog.lastClearedDay!.month == now.month &&
       prog.lastClearedDay!.day == now.day;

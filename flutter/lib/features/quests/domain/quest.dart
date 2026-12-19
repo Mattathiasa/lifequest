@@ -37,7 +37,8 @@ class Quest {
   static const int bossXp = 2500;
 
   /// Computed XP reward for this quest (balanced mode; boss quests always 2500).
-  int get xp => isBoss ? bossXp : XpRules.reward(difficulty, DifficultyMode.balanced);
+  int get xp =>
+      isBoss ? bossXp : XpRules.reward(difficulty, DifficultyMode.balanced);
 
   Quest copyWith({
     String? code,
