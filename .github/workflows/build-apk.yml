@@ -1,4 +1,4 @@
-name: Build & Release Android APK
+name: Build & Release Android APK + Web
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -58,3 +58,39 @@ jobs:
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Build web
+        working-directory: flutter
+        run: flutter build web --release --base-href /lifequest/app/
+
+      - name: Deploy to docs/app
+        run: |
+          rm -rf docs/app
+          cp -r flutter/build/web docs/app
+
+      - name: Commit web build
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "ci: deploy Flutter web build to docs/app [skip ci]"
+          file_pattern: docs/app/**
