@@ -10,6 +10,7 @@ import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/trail_node.dart';
 import '../../../core/widgets/xp_tick_bar.dart';
 import '../../focus/presentation/focus_run_sheet.dart';
+import '../../health/application/health_providers.dart';
 import '../../progression/application/progression_controller.dart';
 import '../../progression/domain/xp_rules.dart';
 import '../../quests/application/quest_providers.dart';
@@ -50,6 +51,10 @@ class _TrailPageState extends ConsumerState<TrailPage> {
     final firstName = displayName.split(RegExp(r'\s+')).first;
 
     final atRisk = ref.watch(streakAtRiskProvider);
+    final healthEnabled = ref.watch(healthEnabledProvider);
+    final stepCount = healthEnabled
+        ? ref.watch(stepCountProvider).valueOrNull ?? 0
+        : 0;
 
     final todayQuests = quests
         .where((q) => q.schedule == QuestSchedule.today)
@@ -186,6 +191,21 @@ class _TrailPageState extends ConsumerState<TrailPage> {
                       const SizedBox(height: Gap.md),
                     ],
 
+                    // ── Health connect invitation ──
+                    if (!healthEnabled) ...[
+                      _HealthConnectBanner(
+                        onConnect: () async {
+                          await ref
+                              .read(settingsProvider.notifier)
+                              .enableHealth();
+                          if (context.mounted) {
+                            ref.read(questListProvider.notifier).load();
+                          }
+                        },
+                      ),
+                      const SizedBox(height: Gap.md),
+                    ],
+
                     // ── Section head ──
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -240,6 +260,7 @@ class _TrailPageState extends ConsumerState<TrailPage> {
                             trailPct: trailPct,
                             index: i,
                             total: todayQuests.length,
+                            stepCount: stepCount,
                             onStartFocus: q == liveQuest
                                 ? () => _openFocusSheet(q)
                                 : null,
@@ -420,6 +441,7 @@ class _TrailRow extends StatelessWidget {
     required this.trailPct,
     required this.index,
     required this.total,
+    this.stepCount = 0,
     this.onStartFocus,
     this.onDone,
     this.onTap,
@@ -434,6 +456,7 @@ class _TrailRow extends StatelessWidget {
   final double trailPct;
   final int index;
   final int total;
+  final int stepCount;
   final VoidCallback? onStartFocus;
   final VoidCallback? onDone;
   final VoidCallback? onTap;
@@ -497,16 +520,25 @@ class _TrailRow extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
-              child: QuestCard(
-                code: quest.code,
-                name: quest.name,
-                meta: meta,
-                xpLabel: xpLabel,
-                state: nodeState,
-                isBoss: quest.isBoss,
-                onStartFocus: onStartFocus,
-                onDone: onDone,
-                onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  QuestCard(
+                    code: quest.code,
+                    name: quest.name,
+                    meta: meta,
+                    xpLabel: xpLabel,
+                    state: nodeState,
+                    isBoss: quest.isBoss,
+                    onStartFocus: onStartFocus,
+                    onDone: onDone,
+                    onTap: onTap,
+                  ),
+                  if (quest.code == 'STP' && !quest.done && stepCount > 0) ...[
+                    const SizedBox(height: 6),
+                    _StepProgressBar(steps: stepCount, target: 10000),
+                  ],
+                ],
               ),
             ),
           ),
@@ -784,6 +816,103 @@ class _SideQuestCardState extends State<_SideQuestCard>
   }
 }
 
+/// Invitation to connect health data — shown until the player enables it.
+class _HealthConnectBanner extends StatelessWidget {
+  const _HealthConnectBanner({required this.onConnect});
+
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.md, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('HEALTH DATA', style: AppType.eyebrow),
+                const SizedBox(height: 2),
+                Text(
+                  'Connect health data to auto-track your steps.',
+                  style: AppType.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Gap.md),
+          GestureDetector(
+            onTap: onConnect,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.button),
+                border: Border.all(color: AppColors.accentBorder),
+              ),
+              child: Text(
+                'Connect',
+                style: AppType.buttonSecondary.copyWith(
+                  color: AppColors.accent,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Step progress bar shown below the STP quest card.
+class _StepProgressBar extends StatelessWidget {
+  const _StepProgressBar({required this.steps, required this.target});
+
+  final int steps;
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = (steps / target).clamp(0.0, 1.0);
+    final label =
+        '${_fmt(steps)} / ${_fmt(target)} steps · ${(pct * 100).round()}%';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppType.metaLabel),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 4,
+              backgroundColor: AppColors.trackInactive,
+              valueColor: AlwaysStoppedAnimation(AppColors.accent),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(int n) {
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}k';
+    return '$n';
+  }
+}
+
 /// Banner shown after 5 PM when the player's streak is at risk.
 class _StreakAtRiskBanner extends StatelessWidget {
   const _StreakAtRiskBanner({
@@ -799,10 +928,7 @@ class _StreakAtRiskBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Gap.md,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.md, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(Radii.card),
@@ -827,7 +953,9 @@ class _StreakAtRiskBanner extends StatelessWidget {
               onTap: onUseFreeze,
               child: Text(
                 'Use freeze',
-                style: AppType.buttonSecondary.copyWith(color: AppColors.accent),
+                style: AppType.buttonSecondary.copyWith(
+                  color: AppColors.accent,
+                ),
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/health_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/haptics.dart';
 import '../../progression/domain/xp_rules.dart';
@@ -113,6 +114,19 @@ class SettingsController extends AsyncNotifier<AppSettings> {
   Future<void> toggleSound(bool enabled) async {
     await _update(_current.copyWith(soundEnabled: enabled));
   }
+
+  /// Request health data permission and persist the result.
+  Future<bool> enableHealth() async {
+    if (kIsWeb) return false;
+    final granted = await HealthService().requestPermission();
+    if (granted) await _update(_current.copyWith(healthEnabled: true));
+    return granted;
+  }
+
+  /// Disable health data access.
+  Future<void> disableHealth() async {
+    await _update(_current.copyWith(healthEnabled: false));
+  }
 }
 
 final settingsProvider = AsyncNotifierProvider<SettingsController, AppSettings>(
@@ -155,4 +169,9 @@ final hapticsEnabledProvider = Provider<bool>((ref) {
 /// Whether sound effects are enabled.
 final soundEnabledProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider).valueOrNull?.soundEnabled ?? true;
+});
+
+/// Whether health data access is enabled.
+final healthEnabledProvider = Provider<bool>((ref) {
+  return ref.watch(settingsProvider).valueOrNull?.healthEnabled ?? false;
 });

@@ -35,6 +35,7 @@ class AppSettings {
     this.focusGoals = const [],
     this.hapticsEnabled = true,
     this.soundEnabled = true,
+    this.healthEnabled = false,
   });
 
   final bool onboarded;
@@ -47,6 +48,9 @@ class AppSettings {
   final List<QuestCategory> focusGoals;
   final bool hapticsEnabled;
   final bool soundEnabled;
+
+  /// Whether the app has permission to read health data (steps, activity).
+  final bool healthEnabled;
 
   /// One- or two-letter avatar initials derived from [displayName].
   String get initials {
@@ -81,6 +85,7 @@ class AppSettings {
     List<QuestCategory>? focusGoals,
     bool? hapticsEnabled,
     bool? soundEnabled,
+    bool? healthEnabled,
   }) {
     return AppSettings(
       onboarded: onboarded ?? this.onboarded,
@@ -93,6 +98,7 @@ class AppSettings {
       focusGoals: focusGoals ?? this.focusGoals,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      healthEnabled: healthEnabled ?? this.healthEnabled,
     );
   }
 
@@ -107,6 +113,7 @@ class AppSettings {
     'focusGoals': focusGoals.map((g) => g.name).toList(),
     'hapticsEnabled': hapticsEnabled,
     'soundEnabled': soundEnabled,
+    'healthEnabled': healthEnabled,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -140,6 +147,7 @@ class AppSettings {
           : const [],
       hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       soundEnabled: json['soundEnabled'] as bool? ?? true,
+      healthEnabled: json['healthEnabled'] as bool? ?? false,
     );
   }
 }

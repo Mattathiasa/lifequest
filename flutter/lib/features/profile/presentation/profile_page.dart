@@ -153,6 +153,14 @@ class ProfilePage extends ConsumerWidget {
                           onTap: () => _showSoundHapticsSheet(context, ref),
                         ),
                         _SettingsRow(
+                          icon: Icons.favorite_outline,
+                          name: 'Health Data',
+                          hint: ref.watch(healthEnabledProvider)
+                              ? 'Connected'
+                              : 'Not connected',
+                          onTap: () => _toggleHealth(context, ref),
+                        ),
+                        _SettingsRow(
                           icon: Icons.signal_cellular_alt,
                           name: 'Difficulty',
                           hint: mode.label,
@@ -175,17 +183,21 @@ class ProfilePage extends ConsumerWidget {
                         _SettingsRow(
                           icon: Icons.auto_awesome_outlined,
                           name: 'AI Quest Generator',
-                          hint: ref.watch(aiConfigProvider).when(
-                            data: (cfg) => cfg.isEnabled
-                                ? 'Connected · ${cfg.model}'
-                                : 'Not configured',
-                            loading: () => 'Loading…',
-                            error: (e, st) => 'Not configured',
-                          ),
-                          accent: ref.watch(aiConfigProvider).maybeWhen(
-                            data: (cfg) => cfg.isEnabled,
-                            orElse: () => false,
-                          ),
+                          hint: ref
+                              .watch(aiConfigProvider)
+                              .when(
+                                data: (cfg) => cfg.isEnabled
+                                    ? 'Connected · ${cfg.model}'
+                                    : 'Not configured',
+                                loading: () => 'Loading…',
+                                error: (e, st) => 'Not configured',
+                              ),
+                          accent: ref
+                              .watch(aiConfigProvider)
+                              .maybeWhen(
+                                data: (cfg) => cfg.isEnabled,
+                                orElse: () => false,
+                              ),
                           onTap: () => _showAiSettingsSheet(context, ref),
                         ),
                         _SettingsRow(
@@ -1024,7 +1036,10 @@ class _AiSettingsSheetState extends ConsumerState<_AiSettingsSheet> {
                   borderRadius: BorderRadius.circular(Radii.buttonLarge),
                   border: Border.all(color: AppColors.borderStrong),
                 ),
-                child: Text('Clear & use local generator', style: AppType.buttonSecondary),
+                child: Text(
+                  'Clear & use local generator',
+                  style: AppType.buttonSecondary,
+                ),
               ),
             ),
 
@@ -1038,6 +1053,23 @@ class _AiSettingsSheetState extends ConsumerState<_AiSettingsSheet> {
 
 void _showSoundHapticsSheet(BuildContext context, WidgetRef ref) {
   showGlassSheet(context, builder: (_) => const _SoundHapticsSheet());
+}
+
+Future<void> _toggleHealth(BuildContext context, WidgetRef ref) async {
+  final enabled = ref.read(healthEnabledProvider);
+  if (enabled) {
+    await ref.read(settingsProvider.notifier).disableHealth();
+  } else {
+    final granted = await ref.read(settingsProvider.notifier).enableHealth();
+    if (context.mounted && !granted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Health permission not granted.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 }
 
 class _SoundHapticsSheet extends ConsumerWidget {

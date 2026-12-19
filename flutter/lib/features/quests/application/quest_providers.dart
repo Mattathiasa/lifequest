@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../health/domain/health_quest_service.dart';
 import '../../progression/application/progression_controller.dart';
+import '../../settings/application/settings_controller.dart';
 import '../../sync/application/sync_controller.dart';
 import '../../sync/domain/sync_models.dart';
 import '../data/prefs_quest_repository.dart';
@@ -47,11 +50,54 @@ class QuestListNotifier extends Notifier<List<Quest>> {
 
       // Inject weekly boss quest when the week rolls over.
       await _ensureBossQuest(quests);
+
+      // Inject daily step quest when health is enabled.
+      await _ensureStepQuest(state);
     } catch (e) {
       _error = 'Failed to load quests. Pull to refresh.';
     } finally {
       _isLoading = false;
       state = List.from(state);
+    }
+  }
+
+  Future<void> _ensureStepQuest(List<Quest> quests) async {
+    if (kIsWeb) return;
+    final healthEnabled =
+        ref.read(settingsProvider).valueOrNull?.healthEnabled ?? false;
+    if (!healthEnabled) return;
+
+    try {
+      final repo = ref.read(questRepositoryProvider);
+
+      if (await HealthQuestService.needsNewStepQuest()) {
+        // Remove any undone step quest from a previous day.
+        for (final q in quests.where(
+          (q) => q.code == HealthQuestService.questCode && !q.done,
+        )) {
+          await repo.delete(q.id);
+        }
+        final stepQuest = await HealthQuestService.createAndMark();
+        await repo.add(stepQuest);
+        final updated = await repo.getAll();
+        state = updated;
+      } else {
+        // Auto-complete when target is reached.
+        final idToComplete = await HealthQuestService.stepQuestIdToComplete(
+          quests,
+        );
+        if (idToComplete != null) {
+          await repo.complete(idToComplete);
+          state = [
+            for (final q in state)
+              q.id == idToComplete
+                  ? q.copyWith(done: true, completedAt: DateTime.now().toUtc())
+                  : q,
+          ];
+        }
+      }
+    } catch (_) {
+      // Health quest is non-critical — silently skip on error.
     }
   }
 
