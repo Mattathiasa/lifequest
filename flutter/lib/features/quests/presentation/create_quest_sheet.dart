@@ -43,6 +43,8 @@ class _CreateQuestSheetContentState
   bool _generating = false;
   String? _generateError;
   GenerationResult? _result;
+  bool _awaitingKey = false;
+  final _keyController = TextEditingController();
 
   bool get _isEditing => widget.questToEdit != null;
 
@@ -62,6 +64,7 @@ class _CreateQuestSheetContentState
   void dispose() {
     _nameController.removeListener(_onNameChanged);
     _nameController.dispose();
+    _keyController.dispose();
     super.dispose();
   }
 
@@ -88,8 +91,11 @@ class _CreateQuestSheetContentState
                 generating: _generating,
                 result: _result,
                 error: _generateError,
+                awaitingKey: _awaitingKey,
+                keyController: _keyController,
                 onTryIt: _generate,
                 onRedo: _generate,
+                onSubmitKey: _submitKey,
               ),
 
               // Generated quest chain
@@ -294,15 +300,23 @@ class _CreateQuestSheetContentState
     Navigator.of(context).pop();
   }
 
-  /// Runs the quest generator for the current goal. Uses the remote AI
-  /// provider when configured, otherwise the deterministic local pack; both
-  /// paths land here.
+  /// Runs the quest generator. If no API key is saved yet, surfaces the inline
+  /// key-entry field instead of silently falling back to the local generator.
   Future<void> _generate() async {
-    final goal = _nameController.text.trim();
+    final config = await RemoteAiConfig.load();
+    if (!config.isEnabled) {
+      setState(() {
+        _awaitingKey = true;
+        _generateError = null;
+      });
+      return;
+    }
     setState(() {
       _generating = true;
       _generateError = null;
+      _awaitingKey = false;
     });
+    final goal = _nameController.text.trim();
     try {
       final generator = await ref.read(questGeneratorProvider.future);
       final result = await generator.generate(
@@ -316,6 +330,21 @@ class _CreateQuestSheetContentState
     } finally {
       if (mounted) setState(() => _generating = false);
     }
+  }
+
+  /// Saves the key the user just typed, then immediately kicks off generation.
+  Future<void> _submitKey() async {
+    final key = _keyController.text.trim();
+    if (key.isEmpty) return;
+    final existing = await RemoteAiConfig.load();
+    await RemoteAiConfig(
+      apiKey: key,
+      baseUrl: existing.baseUrl,
+      model: existing.model,
+    ).save();
+    ref.invalidate(aiConfigProvider);
+    _keyController.clear();
+    _generate();
   }
 
   /// Adds the generated chain as recurring quests and lands on Quests →
@@ -360,29 +389,37 @@ class _AiRow extends StatelessWidget {
     required this.generating,
     required this.result,
     required this.error,
+    required this.awaitingKey,
+    required this.keyController,
     required this.onTryIt,
     required this.onRedo,
+    required this.onSubmitKey,
   });
 
   final bool generating;
   final GenerationResult? result;
   final String? error;
+  final bool awaitingKey;
+  final TextEditingController keyController;
   final VoidCallback onTryIt;
   final VoidCallback onRedo;
+  final VoidCallback onSubmitKey;
 
   @override
   Widget build(BuildContext context) {
     final hasResult = result != null;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(Radii.trailCard),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: awaitingKey ? AppColors.accentBorder : AppColors.border,
+        ),
       ),
-      child: Row(
+      child: awaitingKey ? _KeyEntryContent(controller: keyController, onSubmit: onSubmitKey) : Row(
         children: [
-          // Accent icon tile
           Container(
             width: 34,
             height: 34,
@@ -412,13 +449,11 @@ class _AiRow extends StatelessWidget {
               children: [
                 Text(
                   switch ((hasResult, generating)) {
-                    (true, _) => 'From "${result!.prompt}"',
-                    (false, true) => 'Designing your chain…',
+                    (true, _)   => 'From "${result!.prompt}"',
+                    (false, true)  => 'Designing your chain…',
                     (false, false) => 'Generate with AI',
                   },
-                  style: AppType.trailTitle.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppType.trailTitle.copyWith(color: AppColors.textPrimary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -437,13 +472,74 @@ class _AiRow extends StatelessWidget {
               onTap: hasResult ? onRedo : onTryIt,
               child: Text(
                 hasResult ? 'Redo' : 'Try it',
-                style: AppType.buttonSecondary.copyWith(
-                  color: AppColors.accent,
-                ),
+                style: AppType.buttonSecondary.copyWith(color: AppColors.accent),
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+class _KeyEntryContent extends StatelessWidget {
+  const _KeyEntryContent({required this.controller, required this.onSubmit});
+
+  final TextEditingController controller;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text('✦', style: TextStyle(color: AppColors.accent, fontSize: 14)),
+            const SizedBox(width: Gap.sm),
+            Text(
+              'Paste your API key to generate',
+              style: AppType.trailTitle.copyWith(color: AppColors.textPrimary),
+            ),
+          ],
+        ),
+        const SizedBox(height: Gap.sm),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                autofocus: true,
+                obscureText: true,
+                style: AppType.bodySmall.copyWith(color: AppColors.textPrimary),
+                decoration: const InputDecoration(
+                  hintText: 'sk-… or OpenRouter key',
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                ),
+                onSubmitted: (_) => onSubmit(),
+                textInputAction: TextInputAction.go,
+              ),
+            ),
+            const SizedBox(width: Gap.sm),
+            GestureDetector(
+              onTap: onSubmit,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(Radii.button),
+                ),
+                child: Text('Generate', style: AppType.buttonPrimary),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'OpenAI · OpenRouter · Groq · any OpenAI-compatible key · saved on device',
+          style: AppType.bodySmall.copyWith(color: AppColors.muted),
+        ),
+      ],
     );
   }
 }
