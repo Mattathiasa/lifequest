@@ -6,7 +6,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../progression/application/progression_controller.dart';
+import '../../progression/domain/completion_event.dart';
 import '../../progression/domain/stats.dart';
+import '../../quests/domain/quest.dart';
 import '../application/coach_advice_provider.dart';
 
 class ProgressPage extends ConsumerWidget {
@@ -159,6 +161,11 @@ class ProgressPage extends ConsumerWidget {
 
                   // Coach card
                   const _CoachCard(),
+
+                  const SizedBox(height: Gap.md),
+
+                  // History
+                  _HistorySection(history: history),
 
                   const SizedBox(height: 100), // bottom nav clearance
                 ],
@@ -449,5 +456,191 @@ class _CoachCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Collapsible history list showing the last 50 completion events.
+class _HistorySection extends StatefulWidget {
+  const _HistorySection({required this.history});
+
+  final List<CompletionEvent> history;
+
+  @override
+  State<_HistorySection> createState() => _HistorySectionState();
+}
+
+class _HistorySectionState extends State<_HistorySection> {
+  bool _expanded = false;
+  static const _pageSize = 20;
+  int _shown = _pageSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final reversed = widget.history.reversed.toList();
+    final total = reversed.length;
+    if (total == 0) return const SizedBox.shrink();
+
+    final visible = reversed.take(_shown).toList();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          // Header row (always visible)
+          GestureDetector(
+            onTap: () => setState(() => _expanded = !_expanded),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Expanded(child: Text('HISTORY', style: AppType.eyebrow)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.canvas,
+                      borderRadius: BorderRadius.circular(Radii.chip),
+                    ),
+                    child: Text(
+                      '$total',
+                      style: AppType.code.copyWith(
+                        color: AppColors.accent,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Gap.sm),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: AppColors.slate,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          if (_expanded) ...[
+            Divider(height: 1, color: AppColors.border),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: visible.length,
+              separatorBuilder: (_, _) =>
+                  Divider(height: 1, color: AppColors.border),
+              itemBuilder: (_, i) => _HistoryRow(event: visible[i]),
+            ),
+            if (_shown < total)
+              GestureDetector(
+                onTap: () => setState(() => _shown += _pageSize),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Show older (${total - _shown} more)',
+                    style: AppType.buttonSecondary.copyWith(
+                      color: AppColors.slate,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.event});
+
+  final CompletionEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      child: Row(
+        children: [
+          // Category code chip
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.canvas,
+              borderRadius: BorderRadius.circular(Radii.chip),
+              border: Border.all(color: AppColors.border),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              _categoryCode(event.category),
+              style: AppType.code.copyWith(
+                color: AppColors.accent,
+                fontSize: 9,
+              ),
+            ),
+          ),
+          const SizedBox(width: Gap.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _categoryLabel(event.category),
+                  style: AppType.bodySmall,
+                ),
+                Text(
+                  _relativeDate(event.at),
+                  style: AppType.metaLabel,
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '+${event.xp} XP',
+            style: AppType.code.copyWith(
+              color: AppColors.accent,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _categoryLabel(QuestCategory cat) => cat.label;
+
+  String _categoryCode(QuestCategory cat) {
+    return switch (cat) {
+      QuestCategory.health => 'HLT',
+      QuestCategory.learning => 'LRN',
+      QuestCategory.productivity => 'PRD',
+      QuestCategory.social => 'SOC',
+      QuestCategory.finance => 'FIN',
+      QuestCategory.mindfulness => 'MND',
+    };
+  }
+
+  String _relativeDate(DateTime at) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(at.year, at.month, at.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    if (diff < 7) return '$diff days ago';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${months[at.month - 1]} ${at.day}';
   }
 }
