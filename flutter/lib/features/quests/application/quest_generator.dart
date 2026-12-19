@@ -392,9 +392,15 @@ class RemoteQuestGenerator implements QuestGenerator {
   }
 }
 
+/// Reactive view of the persisted AI config — invalidated after a save so the
+/// settings row hint and the generator both pick up the new values.
+final aiConfigProvider = FutureProvider<RemoteAiConfig>((ref) async {
+  return RemoteAiConfig.load();
+});
+
 /// The active generator. Reads the remote config once per call; when no key
 /// is set it is the deterministic local generator.
 final questGeneratorProvider = FutureProvider<QuestGenerator>((ref) async {
-  final config = await RemoteAiConfig.load();
+  final config = await ref.watch(aiConfigProvider.future);
   return RemoteQuestGenerator(config: config);
 });

@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/glass_sheet.dart';
 import '../../backup/presentation/data_backup_sheet.dart';
+import '../../quests/application/quest_generator.dart';
 import '../../progression/application/progression_controller.dart';
 import '../../progression/application/stats_providers.dart';
 import '../../progression/domain/xp_rules.dart';
@@ -170,6 +171,22 @@ class ProfilePage extends ConsumerWidget {
                           hint: ref.watch(cloudSyncHintProvider),
                           accent: ref.watch(cloudSyncAccentProvider),
                           onTap: () => showCloudSyncSheet(context),
+                        ),
+                        _SettingsRow(
+                          icon: Icons.auto_awesome_outlined,
+                          name: 'AI Quest Generator',
+                          hint: ref.watch(aiConfigProvider).when(
+                            data: (cfg) => cfg.isEnabled
+                                ? 'Connected · ${cfg.model}'
+                                : 'Not configured',
+                            loading: () => 'Loading…',
+                            error: (e, st) => 'Not configured',
+                          ),
+                          accent: ref.watch(aiConfigProvider).maybeWhen(
+                            data: (cfg) => cfg.isEnabled,
+                            orElse: () => false,
+                          ),
+                          onTap: () => _showAiSettingsSheet(context, ref),
                         ),
                         _SettingsRow(
                           icon: Icons.replay,
@@ -817,6 +834,205 @@ class _NotificationSettingsSheetState
     } else {
       await service.cancelAll();
     }
+  }
+}
+
+void _showAiSettingsSheet(BuildContext context, WidgetRef ref) {
+  showGlassSheet(context, builder: (_) => const _AiSettingsSheet());
+}
+
+class _AiSettingsSheet extends ConsumerStatefulWidget {
+  const _AiSettingsSheet();
+
+  @override
+  ConsumerState<_AiSettingsSheet> createState() => _AiSettingsSheetState();
+}
+
+class _AiSettingsSheetState extends ConsumerState<_AiSettingsSheet> {
+  late final TextEditingController _keyCtrl;
+  late final TextEditingController _baseCtrl;
+  late final TextEditingController _modelCtrl;
+  bool _obscureKey = true;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _keyCtrl = TextEditingController();
+    _baseCtrl = TextEditingController();
+    _modelCtrl = TextEditingController();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final cfg = await RemoteAiConfig.load();
+    if (!mounted) return;
+    setState(() {
+      _keyCtrl.text = cfg.apiKey;
+      _baseCtrl.text = cfg.baseUrl;
+      _modelCtrl.text = cfg.model;
+    });
+  }
+
+  @override
+  void dispose() {
+    _keyCtrl.dispose();
+    _baseCtrl.dispose();
+    _modelCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final cfg = RemoteAiConfig(
+      apiKey: _keyCtrl.text.trim(),
+      baseUrl: _baseCtrl.text.trim().isEmpty
+          ? 'https://api.openai.com/v1'
+          : _baseCtrl.text.trim(),
+      model: _modelCtrl.text.trim().isEmpty
+          ? 'gpt-4o-mini'
+          : _modelCtrl.text.trim(),
+    );
+    await cfg.save();
+    ref.invalidate(aiConfigProvider);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _clear() async {
+    await const RemoteAiConfig().save();
+    ref.invalidate(aiConfigProvider);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassSheet(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('AI QUEST GENERATOR', style: AppType.eyebrow),
+            const SizedBox(height: Gap.sm),
+            Text(
+              'Plug in any OpenAI-compatible key — OpenAI, OpenRouter, Groq, Together, or your own gateway. Without a key the app uses its built-in template generator.',
+              style: AppType.bodySmall,
+            ),
+
+            const SizedBox(height: Gap.lg),
+
+            // API Key
+            Text('API KEY', style: AppType.eyebrow),
+            const SizedBox(height: Gap.sm),
+            TextField(
+              controller: _keyCtrl,
+              obscureText: _obscureKey,
+              style: AppType.body.copyWith(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'sk-…',
+                suffixIcon: GestureDetector(
+                  onTap: () => setState(() => _obscureKey = !_obscureKey),
+                  child: Icon(
+                    _obscureKey
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 18,
+                    color: AppColors.slate,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: Gap.lg),
+
+            // Base URL
+            Text('BASE URL', style: AppType.eyebrow),
+            const SizedBox(height: Gap.sm),
+            TextField(
+              controller: _baseCtrl,
+              style: AppType.body.copyWith(color: AppColors.textPrimary),
+              decoration: const InputDecoration(
+                hintText: 'https://api.openai.com/v1',
+              ),
+            ),
+
+            const SizedBox(height: Gap.sm),
+            Text(
+              'OpenRouter: https://openrouter.ai/api/v1\nGroq: https://api.groq.com/openai/v1',
+              style: AppType.bodySmall.copyWith(
+                color: AppColors.muted,
+                height: 1.6,
+              ),
+            ),
+
+            const SizedBox(height: Gap.lg),
+
+            // Model
+            Text('MODEL', style: AppType.eyebrow),
+            const SizedBox(height: Gap.sm),
+            TextField(
+              controller: _modelCtrl,
+              style: AppType.body.copyWith(color: AppColors.textPrimary),
+              decoration: const InputDecoration(hintText: 'gpt-4o-mini'),
+            ),
+            const SizedBox(height: Gap.sm),
+            Text(
+              'gpt-4o-mini · claude-haiku-4-5-20251001 · gemini-2.0-flash · llama3-8b-8192',
+              style: AppType.bodySmall.copyWith(
+                color: AppColors.muted,
+                height: 1.6,
+              ),
+            ),
+
+            const SizedBox(height: Gap.xl),
+
+            GestureDetector(
+              onTap: _saving ? null : _save,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(Radii.buttonLarge),
+                ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.canvas,
+                        ),
+                      )
+                    : Text('Save', style: AppType.buttonPrimary),
+              ),
+            ),
+
+            const SizedBox(height: Gap.sm),
+
+            GestureDetector(
+              onTap: _clear,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Radii.buttonLarge),
+                  border: Border.all(color: AppColors.borderStrong),
+                ),
+                child: Text('Clear & use local generator', style: AppType.buttonSecondary),
+              ),
+            ),
+
+            SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+          ],
+        ),
+      ),
+    );
   }
 }
 
