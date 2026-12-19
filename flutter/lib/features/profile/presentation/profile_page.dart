@@ -9,9 +9,11 @@ import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/glass_sheet.dart';
 import '../../backup/presentation/data_backup_sheet.dart';
 import '../../progression/application/progression_controller.dart';
+import '../../progression/application/stats_providers.dart';
 import '../../progression/domain/xp_rules.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
+import '../../../core/services/notification_service.dart';
 import '../../sync/application/sync_controller.dart';
 import '../../sync/presentation/cloud_sync_sheet.dart';
 
@@ -24,6 +26,8 @@ class ProfilePage extends ConsumerWidget {
     final displayName = ref.watch(displayNameProvider);
     final initials = ref.watch(initialsProvider);
     final mode = ref.watch(difficultyModeProvider);
+    final questsDone = ref.watch(questsDoneProvider);
+    final badgeCount = ref.watch(earnedBadgeCountProvider);
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.screen),
@@ -88,11 +92,17 @@ class ProfilePage extends ConsumerWidget {
                       ),
                       const SizedBox(width: Gap.sm),
                       Expanded(
-                        child: _ProfileStat(value: '87', label: 'QUESTS DONE'),
+                        child: _ProfileStat(
+                          value: questsDone.toString(),
+                          label: 'QUESTS DONE',
+                        ),
                       ),
                       const SizedBox(width: Gap.sm),
                       Expanded(
-                        child: _ProfileStat(value: '3', label: 'BADGES'),
+                        child: _ProfileStat(
+                          value: badgeCount.toString(),
+                          label: 'BADGES',
+                        ),
                       ),
                     ],
                   ),
@@ -788,6 +798,25 @@ class _NotificationSettingsSheetState
     ref
         .read(settingsProvider.notifier)
         .setReminderTime(_reminderHour, _reminderMinute);
+    _applyNotificationSchedule();
+  }
+
+  Future<void> _applyNotificationSchedule() async {
+    final service = NotificationService();
+    await service.initialize();
+    if (_notificationsEnabled) {
+      final granted = await service.requestPermission();
+      if (granted) {
+        await service.scheduleDailyReminder(
+          hour: _reminderHour,
+          minute: _reminderMinute,
+          title: 'Time for your quests!',
+          body: 'Your daily adventure awaits. Keep your streak alive.',
+        );
+      }
+    } else {
+      await service.cancelAll();
+    }
   }
 }
 
