@@ -308,6 +308,7 @@ class _CharacterPageState extends ConsumerState<CharacterPage> {
   Widget build(BuildContext context) {
     final prog = ref.watch(progressionStateProvider);
     final initials = ref.watch(initialsProvider);
+    final title = ref.watch(titleProvider);
     final achievements = ref.watch(achievementsProvider);
     final nodeStates = ref.watch(skillNodeStatesProvider(_skillBranch));
     final nodes = _skillTree[_skillBranch] ?? [];
@@ -360,6 +361,13 @@ class _CharacterPageState extends ConsumerState<CharacterPage> {
                             Text(
                               'Disciplined Adventurer',
                               style: AppType.sheetTitle,
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              title,
+                              style: AppType.eyebrow.copyWith(
+                                color: AppColors.slate,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
