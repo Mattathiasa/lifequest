@@ -12,6 +12,7 @@ import '../../progression/domain/xp_rules.dart';
 import '../../quests/application/quest_generator.dart';
 import '../../quests/application/quest_providers.dart';
 import '../../quests/domain/quest.dart';
+import '../../quests/domain/quest_template.dart';
 import '../../settings/application/settings_controller.dart';
 
 /// Opens the create quest sheet.
@@ -107,6 +108,11 @@ class _CreateQuestSheetContentState
                     color: AppColors.difficultyEpic,
                   ),
                 ),
+              ],
+
+              if (_result == null && !_generating) ...[
+                const SizedBox(height: Gap.md),
+                _SuggestionRow(onSelect: _applyTemplate),
               ],
 
               const SizedBox(height: Gap.lg),
@@ -241,6 +247,15 @@ class _CreateQuestSheetContentState
         ),
       ),
     );
+  }
+
+  void _applyTemplate(QuestTemplate template) {
+    AppHaptics.selection();
+    setState(() {
+      _nameController.text = template.name;
+      _category = template.category;
+      _difficulty = template.difficulty;
+    });
   }
 
   void _addQuest() {
@@ -429,6 +444,95 @@ class _AiRow extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Quick-start chips — 3 random templates the user can tap to pre-fill the form.
+class _SuggestionRow extends StatefulWidget {
+  const _SuggestionRow({required this.onSelect});
+
+  final void Function(QuestTemplate) onSelect;
+
+  @override
+  State<_SuggestionRow> createState() => _SuggestionRowState();
+}
+
+class _SuggestionRowState extends State<_SuggestionRow> {
+  late List<QuestTemplate> _suggestions;
+
+  @override
+  void initState() {
+    super.initState();
+    _suggestions = _pick();
+  }
+
+  List<QuestTemplate> _pick() {
+    final all = QuestPacks.all.expand((p) => p.templates).toList()..shuffle();
+    return all.take(3).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('QUICK START', style: AppType.eyebrow),
+            GestureDetector(
+              onTap: () => setState(() => _suggestions = _pick()),
+              child: Text(
+                'Shuffle ↻',
+                style: AppType.buttonSecondary.copyWith(
+                  color: AppColors.accent,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Gap.sm),
+        Wrap(
+          spacing: Gap.xs,
+          runSpacing: Gap.xs,
+          children: _suggestions.map((t) {
+            return GestureDetector(
+              onTap: () => widget.onSelect(t),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t.code,
+                      style: AppType.code.copyWith(
+                        color: AppColors.accent,
+                        fontSize: 9,
+                      ),
+                    ),
+                    const SizedBox(width: Gap.xs),
+                    Text(
+                      t.name,
+                      style: AppType.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }
