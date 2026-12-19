@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -15,6 +16,8 @@ import '../../progression/domain/xp_rules.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../../core/services/notification_service.dart';
+import '../../social/application/social_providers.dart';
+import '../../social/presentation/friends_sheet.dart';
 import '../../sync/application/sync_controller.dart';
 import '../../sync/presentation/cloud_sync_sheet.dart';
 
@@ -29,6 +32,8 @@ class ProfilePage extends ConsumerWidget {
     final mode = ref.watch(difficultyModeProvider);
     final questsDone = ref.watch(questsDoneProvider);
     final badgeCount = ref.watch(earnedBadgeCountProvider);
+    final friendCode = ref.watch(friendCodeProvider).valueOrNull ?? '……';
+    final friendCount = ref.watch(friendsProvider).valueOrNull?.length ?? 0;
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.screen),
@@ -73,6 +78,41 @@ class ProfilePage extends ConsumerWidget {
                             Text(displayName, style: AppType.sheetTitle),
                             const SizedBox(height: 2),
                             Text('Disciplined Adventurer', style: AppType.body),
+                            const SizedBox(height: 4),
+                            GestureDetector(
+                              onTap: () {
+                                Clipboard.setData(
+                                  ClipboardData(
+                                    text:
+                                        'My LifeQuest friend code: $friendCode',
+                                  ),
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Code copied.'),
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    friendCode,
+                                    style: AppType.metaLabel.copyWith(
+                                      color: AppColors.accent,
+                                      letterSpacing: 2,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.copy_outlined,
+                                    size: 12,
+                                    color: AppColors.muted,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -179,6 +219,14 @@ class ProfilePage extends ConsumerWidget {
                           hint: ref.watch(cloudSyncHintProvider),
                           accent: ref.watch(cloudSyncAccentProvider),
                           onTap: () => showCloudSyncSheet(context),
+                        ),
+                        _SettingsRow(
+                          icon: Icons.group_outlined,
+                          name: 'Friends',
+                          hint: friendCount == 0
+                              ? 'No friends yet'
+                              : '$friendCount adventurer${friendCount == 1 ? '' : 's'}',
+                          onTap: () => showFriendsSheet(context),
                         ),
                         _SettingsRow(
                           icon: Icons.auto_awesome_outlined,
