@@ -7,7 +7,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/xp_tick_bar.dart';
 import '../../../core/widgets/category_chip.dart';
-import '../../progression/application/achievement_providers.dart';
+import '../../progression/application/stats_providers.dart';
 import '../../progression/application/progression_controller.dart';
 import '../../progression/application/skill_providers.dart';
 import '../../settings/application/settings_controller.dart';
