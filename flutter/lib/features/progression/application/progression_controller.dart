@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/analytics_service.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/services/sound_service.dart';
 import '../../quests/application/quest_providers.dart';
 import '../../quests/domain/quest.dart';
 import '../../settings/application/settings_controller.dart';
@@ -13,25 +15,32 @@ import '../data/synced_progression_repository.dart';
 import '../domain/attributes.dart';
 import '../domain/completion_event.dart';
 import '../domain/progression_state.dart';
+import '../domain/titles.dart';
 import '../domain/xp_rules.dart';
 
 /// Sentinel so [OverlayState.copyWith] can tell "leave unchanged" apart from
 /// "set to null" — both `flash` and `levelUp` use `null` as a real value.
 const Object _unset = Object();
 
-/// State for overlay events — complete flash and level-up.
+/// State for overlay events — complete flash, level-up, and combo.
 class OverlayState {
-  const OverlayState({this.flash, this.levelUp});
+  const OverlayState({this.flash, this.levelUp, this.combo});
 
   final ({int xp, String name})? flash;
   final int? levelUp; // previous level when level-up queued
+  final int? combo;   // quest count at combo milestone
 
-  OverlayState copyWith({Object? flash = _unset, Object? levelUp = _unset}) {
+  OverlayState copyWith({
+    Object? flash = _unset,
+    Object? levelUp = _unset,
+    Object? combo = _unset,
+  }) {
     return OverlayState(
       flash: identical(flash, _unset)
           ? this.flash
           : flash as ({int xp, String name})?,
       levelUp: identical(levelUp, _unset) ? this.levelUp : levelUp as int?,
+      combo: identical(combo, _unset) ? this.combo : combo as int?,
     );
   }
 }
@@ -67,17 +76,29 @@ class ProgressionFullState {
 
 /// Owns the whole completion pipeline: marking quests done, awarding XP,
 /// growing attributes, logging history, updating the streak, and firing the
-/// complete/level-up overlays — then persisting. Trail, Focus and the side
-/// quest all route through here.
+/// complete/level-up/combo overlays — then persisting. Trail, Focus and the
+/// side quest all route through here.
 class ProgressionController extends Notifier<ProgressionFullState> {
   Timer? _awardTimer;
   Timer? _levelUpTimer;
+  Timer? _comboTimer;
+
+  // Counts quests completed in the current app session (resets on restart).
+  int _sessionQuestCount = 0;
+
+  static const _comboMilestones = {
+    3: 'ON FIRE',
+    5: 'UNSTOPPABLE',
+    7: 'LEGEND',
+    10: 'TRANSCENDENT',
+  };
 
   @override
   ProgressionFullState build() {
     ref.onDispose(() {
       _awardTimer?.cancel();
       _levelUpTimer?.cancel();
+      _comboTimer?.cancel();
     });
     _load();
     return const ProgressionFullState();
@@ -128,12 +149,25 @@ class ProgressionController extends Notifier<ProgressionFullState> {
     );
     await ref.read(questListProvider.notifier).complete(quest.id);
     showFlash(xp: xp, name: quest.name);
+    if (ref.read(soundEnabledProvider)) AppSounds.questComplete();
     _scheduleAward(xp, category: quest.category, questId: quest.id);
     AnalyticsService().logQuestCompleted(
       questId: quest.id.toString(),
       xpEarned: xp,
       difficulty: quest.difficulty.name,
     );
+
+    // Track session combos
+    _sessionQuestCount++;
+    if (_comboMilestones.containsKey(_sessionQuestCount)) {
+      _comboTimer?.cancel();
+      _comboTimer = Timer(const Duration(milliseconds: 2200), () {
+        state = state.copyWith(
+          overlay: state.overlay.copyWith(combo: _sessionQuestCount),
+        );
+        if (ref.read(soundEnabledProvider)) AppSounds.combo();
+      });
+    }
   }
 
   /// Claim the day-clear bonus. Idempotent per day; extends the streak (and
@@ -171,7 +205,11 @@ class ProgressionController extends Notifier<ProgressionFullState> {
     } else {
       showFlash(xp: XpRules.dayClearBonus, name: 'Day cleared');
     }
+    if (ref.read(soundEnabledProvider)) AppSounds.dayClear();
     _scheduleAward(XpRules.dayClearBonus);
+
+    // Cancel streak warning notification — trail is cleared.
+    NotificationService().cancel(1);
   }
 
   /// Use a streak freeze to protect today's streak.
@@ -223,6 +261,12 @@ class ProgressionController extends Notifier<ProgressionFullState> {
   void clearLevelUp() =>
       state = state.copyWith(overlay: state.overlay.copyWith(levelUp: null));
 
+  void showCombo(int count) =>
+      state = state.copyWith(overlay: state.overlay.copyWith(combo: count));
+
+  void clearCombo() =>
+      state = state.copyWith(overlay: state.overlay.copyWith(combo: null));
+
   // ── Internals ─────────────────────────────────────────────────────────────
 
   /// Awards [xp] after a short beat (so the flash reads first). When a
@@ -268,10 +312,10 @@ class ProgressionController extends Notifier<ProgressionFullState> {
         );
         // Queue the level-up after the complete overlay has had its moment.
         _levelUpTimer?.cancel();
-        _levelUpTimer = Timer(
-          const Duration(milliseconds: 1400),
-          () => showLevelUp(result.previousLevel),
-        );
+        _levelUpTimer = Timer(const Duration(milliseconds: 1400), () {
+          showLevelUp(result.previousLevel);
+          if (ref.read(soundEnabledProvider)) AppSounds.levelUp();
+        });
       }
     });
   }
@@ -319,3 +363,24 @@ final attributesProvider = Provider<Attributes>(
 final historyProvider = Provider<List<CompletionEvent>>(
   (ref) => ref.watch(progressionProvider).history,
 );
+
+/// True after 5 PM when the player has an active streak but hasn't cleared
+/// any quests today — a nudge to protect their streak.
+final streakAtRiskProvider = Provider<bool>((ref) {
+  final prog = ref.watch(progressionStateProvider);
+  if (prog.streak <= 1) return false;
+  final now = DateTime.now();
+  final clearedToday = prog.lastClearedDay != null &&
+      prog.lastClearedDay!.year == now.year &&
+      prog.lastClearedDay!.month == now.month &&
+      prog.lastClearedDay!.day == now.day;
+  return !clearedToday && now.hour >= 17;
+});
+
+/// Derived title/epithet for the player based on their streak, history, and level.
+final titleProvider = Provider<String>((ref) {
+  return computeTitle(
+    ref.watch(progressionStateProvider),
+    ref.watch(historyProvider),
+  );
+});

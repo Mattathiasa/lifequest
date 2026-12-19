@@ -49,6 +49,8 @@ class _TrailPageState extends ConsumerState<TrailPage> {
     final initials = ref.watch(initialsProvider);
     final firstName = displayName.split(RegExp(r'\s+')).first;
 
+    final atRisk = ref.watch(streakAtRiskProvider);
+
     final todayQuests = quests
         .where((q) => q.schedule == QuestSchedule.today)
         .toList();
@@ -171,6 +173,18 @@ class _TrailPageState extends ConsumerState<TrailPage> {
                     ),
 
                     const SizedBox(height: Gap.xl),
+
+                    // ── Streak-at-risk banner ──
+                    if (atRisk) ...[
+                      _StreakAtRiskBanner(
+                        streak: prog.streak,
+                        hasFreeze: prog.streakFreezes > 0,
+                        onUseFreeze: () => ref
+                            .read(progressionProvider.notifier)
+                            .useStreakFreeze(),
+                      ),
+                      const SizedBox(height: Gap.md),
+                    ],
 
                     // ── Section head ──
                     Row(
@@ -762,6 +776,59 @@ class _SideQuestCardState extends State<_SideQuestCard>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Banner shown after 5 PM when the player's streak is at risk.
+class _StreakAtRiskBanner extends StatelessWidget {
+  const _StreakAtRiskBanner({
+    required this.streak,
+    required this.hasFreeze,
+    required this.onUseFreeze,
+  });
+
+  final int streak;
+  final bool hasFreeze;
+  final VoidCallback onUseFreeze;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Gap.md,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border(
+          left: BorderSide(color: AppColors.accent, width: 3),
+          top: BorderSide(color: AppColors.border),
+          right: BorderSide(color: AppColors.border),
+          bottom: BorderSide(color: AppColors.border),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Your $streak-day streak is at risk · complete a quest to keep it.',
+              style: AppType.bodySmall,
+            ),
+          ),
+          if (hasFreeze) ...[
+            const SizedBox(width: Gap.sm),
+            GestureDetector(
+              onTap: onUseFreeze,
+              child: Text(
+                'Use freeze',
+                style: AppType.buttonSecondary.copyWith(color: AppColors.accent),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
