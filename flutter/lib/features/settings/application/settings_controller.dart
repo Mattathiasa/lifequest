@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/notification_service.dart';
 import '../../../core/utils/haptics.dart';
 import '../../progression/domain/xp_rules.dart';
 import '../../quests/domain/quest.dart';
@@ -56,15 +58,39 @@ class SettingsController extends AsyncNotifier<AppSettings> {
   Future<void> replayOnboarding() =>
       _update(_current.copyWith(onboarded: false));
 
-  /// Toggle notifications on/off.
+  /// Toggle notifications on/off. Schedules or cancels the daily reminder.
   Future<void> toggleNotifications(bool enabled) async {
     await _update(_current.copyWith(notificationsEnabled: enabled));
+    if (!kIsWeb) {
+      if (enabled) {
+        final granted = await NotificationService().requestPermission();
+        if (granted) await _scheduleReminders(_current);
+      } else {
+        await NotificationService().cancelAll();
+      }
+    }
   }
 
-  /// Set the reminder time.
+  /// Set the reminder time and re-schedule if notifications are enabled.
   Future<void> setReminderTime(int hour, int minute) async {
-    await _update(
-      _current.copyWith(reminderHour: hour, reminderMinute: minute),
+    final next = _current.copyWith(reminderHour: hour, reminderMinute: minute);
+    await _update(next);
+    if (!kIsWeb && next.notificationsEnabled) {
+      await _scheduleReminders(next);
+    }
+  }
+
+  Future<void> _scheduleReminders(AppSettings s) async {
+    await NotificationService().scheduleDailyReminder(
+      hour: s.reminderHour,
+      minute: s.reminderMinute,
+      title: 'Time for your quests',
+      body: 'Your adventure awaits. What will you conquer today?',
+    );
+    // Streak warning fires 2 hours after the daily reminder.
+    await NotificationService().scheduleStreakWarning(
+      hour: (s.reminderHour + 2) % 24,
+      minute: s.reminderMinute,
     );
   }
 
