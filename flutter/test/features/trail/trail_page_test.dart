@@ -5,18 +5,6 @@ import 'package:lifequest/core/theme/app_theme.dart';
 import 'package:lifequest/features/trail/presentation/trail_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// TrailPage has infinite looping animations (pulsing halo, drifting blob).
-// pumpAndSettle() never completes with these — use pump(duration) instead.
-Future<void> _pumpTrailPage(WidgetTester tester) async {
-  await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(theme: AppTheme.dark, home: const TrailPage()),
-    ),
-  );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-}
-
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
