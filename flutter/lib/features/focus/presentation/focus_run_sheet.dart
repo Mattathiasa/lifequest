@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -152,12 +153,14 @@ class _FocusRunSheetContentState extends ConsumerState<_FocusRunSheetContent> {
   }
 
   void _complete(Quest quest) {
+    final elapsed = ref.read(focusTimerProvider).elapsed;
     final completedQuest = ref.read(focusTimerProvider.notifier).complete();
     if (completedQuest == null) return;
     Navigator.of(context).pop();
     // The controller owns the flash → XP → level-up sequence; it keeps running
     // after this sheet closes.
     ref.read(progressionProvider.notifier).completeQuest(completedQuest);
+    AnalyticsService().logFocusSessionCompleted(durationSeconds: elapsed);
   }
 
   int _parseTimeToSeconds(String time) {

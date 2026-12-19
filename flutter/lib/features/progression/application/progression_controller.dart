@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../quests/application/quest_providers.dart';
 import '../../quests/domain/quest.dart';
 import '../../settings/application/settings_controller.dart';
@@ -128,6 +129,11 @@ class ProgressionController extends Notifier<ProgressionFullState> {
     await ref.read(questListProvider.notifier).complete(quest.id);
     showFlash(xp: xp, name: quest.name);
     _scheduleAward(xp, category: quest.category, questId: quest.id);
+    AnalyticsService().logQuestCompleted(
+      questId: quest.id.toString(),
+      xpEarned: xp,
+      difficulty: quest.difficulty.name,
+    );
   }
 
   /// Claim the day-clear bonus. Idempotent per day; extends the streak (and
@@ -256,6 +262,10 @@ class ProgressionController extends Notifier<ProgressionFullState> {
       );
       _persist();
       if (leveled) {
+        AnalyticsService().logLevelUp(
+          level: result.level,
+          totalXp: result.lifetimeXp,
+        );
         // Queue the level-up after the complete overlay has had its moment.
         _levelUpTimer?.cancel();
         _levelUpTimer = Timer(
