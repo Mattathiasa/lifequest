@@ -223,7 +223,7 @@ function initAnimations() {
     }, 0.35)
     .to('.hero-sub', { autoAlpha: 1, y: 0, duration: 0.7 }, 0.65)
     .to('.phone-wrap', { autoAlpha: 1, y: 0, duration: 1.0 }, 0.45)
-    .to('.waitlist-form', { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
+    .to('#waitlist-form', { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
 
   // Set initial from-states for load timeline
   gsap.set('#nav',             { y: -24 });
@@ -231,7 +231,7 @@ function initAnimations() {
   gsap.set('.hero-title .word',{ y: 50 });
   gsap.set('.hero-sub',        { y: 16 });
   gsap.set('.phone-wrap',      { y: 80 });
-  gsap.set('.waitlist-form',   { y: 20 });
+  gsap.set('#waitlist-form',   { y: 20 });
 
   // ── Phone parallax on hero scroll ──────────────────────────────────────────
   gsap.to('.phone-wrap', {
@@ -246,30 +246,36 @@ function initAnimations() {
   });
 
   // ── Feature cards ──────────────────────────────────────────────────────────
-  gsap.from('.feature-card', {
-    autoAlpha: 0,
-    y: 40,
-    stagger: 0.09,
-    duration: 0.65,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '.features',
-      start: 'top 78%',
-    },
-  });
+  gsap.fromTo('.feature-card',
+    { autoAlpha: 0, y: 40 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      stagger: 0.09,
+      duration: 0.65,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.features',
+        start: 'top 78%',
+      },
+    }
+  );
 
   // ── Steps ──────────────────────────────────────────────────────────────────
-  gsap.from('.step', {
-    autoAlpha: 0,
-    x: -28,
-    stagger: 0.16,
-    duration: 0.65,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '.how-it-works',
-      start: 'top 78%',
-    },
-  });
+  gsap.fromTo('.step',
+    { autoAlpha: 0, x: -28 },
+    {
+      autoAlpha: 1,
+      x: 0,
+      stagger: 0.16,
+      duration: 0.65,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.how-it-works',
+        start: 'top 78%',
+      },
+    }
+  );
 
   // ── Stats counters ─────────────────────────────────────────────────────────
   document.querySelectorAll('.stat-number[data-target]').forEach((el) => {
@@ -293,6 +299,7 @@ function initAnimations() {
   });
 
   // ── CTA section ────────────────────────────────────────────────────────────
+  gsap.set('.cta', { scale: 0.97 });
   gsap.to('.cta', {
     autoAlpha: 1,
     scale: 1,
@@ -303,7 +310,6 @@ function initAnimations() {
       start: 'top 82%',
     },
   });
-  gsap.set('.cta', { scale: 0.97 });
 }
 
 // ── Waitlist form logic ───────────────────────────────────────────────────────
